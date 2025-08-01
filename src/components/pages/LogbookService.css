@@ -1,0 +1,89 @@
+.logbook-service-container {
+  padding: 2rem;
+}
+
+.logbook-service-container * {
+  color: #3B82F6 !important;
+}
+
+.logbook-service-title {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-weight: 700;
+}
+
+.logbook-service-tabs {
+  margin-bottom: 2rem;
+}
+
+.logbook-service-tabs .MuiTab-root {
+  color: #3B82F6 !important;
+}
+
+.logbook-service-tabs .MuiTabs-indicator {
+  background-color: #3B82F6 !important;
+}
+
+.logbook-service-content {
+  padding: 1rem;
+}
+
+/* Override Material-UI styles */
+.MuiTypography-root {
+  color: #3B82F6 !important;
+}
+
+.MuiInputLabel-root {
+  color: #3B82F6 !important;
+}
+
+.MuiOutlinedInput-root {
+  color: #3B82F6 !important;
+}
+
+.MuiOutlinedInput-notchedOutline {
+  border-color: #3B82F6 !important;
+}
+
+.MuiMenuItem-root {
+  color: #3B82F6 !important;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .logbook-service-container {
+    padding: 1rem;
+  }
+}
+
+/* Material-UI Component Overrides */
+.MuiTab-root {
+  text-transform: none;
+  font-weight: 500;
+  font-size: 1rem;
+  min-width: 200px;
+}
+
+.MuiTabs-indicator {
+  background-color: #1976d2;
+  height: 3px;
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .service-tabs {
+    background-color: #1e1e1e;
+  }
+
+  .service-tabs-container {
+    border-bottom-color: #333;
+  }
+
+  .MuiTab-root {
+    color: #ffffff;
+  }
+
+  .MuiTabs-indicator {
+    background-color: #90caf9;
+  }
+} 
