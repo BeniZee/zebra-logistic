@@ -12,7 +12,7 @@ It has two parts:
 
 ```bash
 npm install --legacy-peer-deps   # MUI and other packages need legacy peer deps
-npm start                        # dev server on http://localhost:3000
+npm start                        # website on http://localhost:5000 (PORT in .env)
 npm run build                    # production build to build/
 CI=true npm test                 # run Jest once, not in watch mode
 ```
@@ -22,20 +22,19 @@ CI=true npm test                 # run Jest once, not in watch mode
 ```bash
 npm install
 npm run dev                      # nodemon src/index.js
-npm start                        # node src/index.js
+npm start                        # node src/index.js, on port 5001 (PORT in server/.env)
 node src/scripts/createAdmin.js  # seed the admin user from the ADMIN_* env vars
 ```
 
-The server needs MongoDB at `MONGODB_URI`; it defaults to `mongodb://localhost:27017/zebra-logistic`.
+In development, `src/setupProxy.js` forwards the website's `/api/...` requests from port 5000 to the server on port 5001, so start both. The server needs MongoDB at `MONGODB_URI`; it defaults to `mongodb://localhost:27017/zebra-logistic`.
 
 ## Known problems (check these before you trust a build or test result)
 
-- **Imports missing from `package.json`:** `@react-pdf/renderer` and `date-fns` are imported in `src/` but not declared. A clean `npm install` then fails the build and tests until you add them with `npm install --legacy-peer-deps <pkg>`. Don't depend on the copies in the committed `node_modules/`.
 - **`node_modules/` is committed** (about 7,900 files, and incomplete: `react-scripts` is missing). Don't commit changes inside it, and don't remove it from git unless asked.
 - **`src/App.test.js` is the leftover CRA placeholder** ("learn react link"), so it can never pass. Even with every dependency installed, Jest stops with "unexpected token" because `@react-pdf/renderer` ships ES modules that Jest doesn't transform. No real tests exist yet.
 - **`server/package.json` has `"test": "jest"`, but Jest isn't installed and the server has no tests.**
 - **The server routes `contact` and `chatbot` are placeholders** that return a fixed JSON message.
-- **Ports don't line up:** `server/.env` sets `PORT=5001`, the code falls back to `5050`, and `setup.sh` writes `5000`. The client calls relative `/api/...` URLs, but `package.json` sets no `proxy`.
+- **`server/src/index.js` falls back to port 5050** if `PORT` is unset; keep `PORT=5001` in `server/.env` so it matches `src/setupProxy.js`.
 - **`setup.sh` is stale scaffolding** that targets an empty `client/` folder and overwrites `.env` files. Don't run it.
 - **`webpack.config.js` is empty and unused** (CRA owns the build). Never run `npm run eject`.
 
