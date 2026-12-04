@@ -12,7 +12,7 @@ It has two parts:
 
 ```bash
 npm install --legacy-peer-deps   # MUI and other packages need legacy peer deps
-npm start                        # website on http://localhost:5000 (PORT in .env)
+npm start                        # website on http://localhost:3000 (PORT in .env; 5000 is taken by AirPlay on Macs)
 npm run build                    # production build to build/
 CI=true npm test                 # run Jest once, not in watch mode
 ```
@@ -26,7 +26,7 @@ npm start                        # node src/index.js, on port 5001 (PORT in serv
 node src/scripts/createAdmin.js  # seed the admin user from the ADMIN_* env vars
 ```
 
-In development, `src/setupProxy.js` forwards the website's `/api/...` requests from port 5000 to the server on port 5001, so start both. The server needs MongoDB at `MONGODB_URI`; it defaults to `mongodb://localhost:27017/zebra-logistic`.
+In development, `src/setupProxy.js` forwards the website's `/api/...` requests from port 3000 to the server on port 5001, so start both. The server needs MongoDB at `MONGODB_URI`; it defaults to `mongodb://localhost:27017/zebra-logistic`.
 
 ## Known problems (check these before you trust a build or test result)
 
