@@ -1197,7 +1197,7 @@ const DEMO = (() => {
     ["bank_fees", "Bank & payment fees", "የባንክ ክፍያዎች"], ["other_expenses", "Other expenses", "ሌሎች ወጪዎች"]].map(([key, name, name_am]) => ({ key, name, name_am }));
   const limits = { purchase: [5000, 1000], expense: [5000, 1000], employee_payment: [3000, 0] };
   // Business details from Bmore's trade license (same as the real sample data)
-  const biz = { owner_legal_name: "Liza (sample)", tin: "0014243978", phone: "0911000000", vat_reg_no: "28919300824",
+  const biz = { owner_legal_name: "Liza (sample)", tin: "0014243978", phone: "0944773627", vat_reg_no: "28919300824",
     address: "Meskel Flower, Kirkos, Woreda 02, Addis Ababa", address_am: "መስቀል ፍላወር፣ ቂርቆስ ክ/ከተማ፣ ወረዳ 02፣ የቤት ቁ. አዲስ አበባ",
     license_no: "SAMPLE-LICENSE-0001", registration_no: "SAMPLE-REG-0001", license_renewed_for: 2018,
     // Menu QR: empty = the app's own customer menu (live prices, table number), as after go-live
@@ -2258,7 +2258,7 @@ const DEMO = (() => {
         if (!body) return { name: "Bmore Coffee", name_am: "ቢሞር ቡና", tax_regime: settings.tax_regime ?? "vat", tax_rate: settings.tax_rate ?? 15, ...biz,
           receipt_header: settings.receipt_header, receipt_footer: settings.receipt_footer, receipt_footer_am: settings.receipt_footer_am };
         if (body.tin && !/^[0-9]{10}$/.test(body.tin)) throw err(400, "VALIDATION: TIN must be 10 digits");
-        if (body.phone && !/^(\+?251|0)[0-9]{9}$/.test(body.phone.replace(/[^0-9+]/g, ""))) throw err(400, "VALIDATION: phone must look like 0911000000");
+        if (body.phone && !/^(\+?251|0)[0-9]{9}$/.test(body.phone.replace(/[^0-9+]/g, ""))) throw err(400, "VALIDATION: phone must look like 0944773627");
         for (const k of ["owner_legal_name", "tin", "phone", "vat_reg_no", "address", "address_am", "license_no", "registration_no"]) if (k in body) biz[k] = body[k] || null;
         if ("license_renewed_for" in body) biz.license_renewed_for = Number(body.license_renewed_for) || null;
         for (const k of ["receipt_header", "receipt_footer", "receipt_footer_am"]) if (k in body) settings[k] = body[k];
@@ -7984,7 +7984,7 @@ const SETTINGS = {
     const inp = (v, attrs = {}) => h("input", { value: v ?? "", ...attrs });
     const name = inp(b.name, { required: true }), nameAm = inp(b.name_am);
     const owner = inp(b.owner_legal_name, { placeholder: "As on the trade license" });
-    const phone = inp(b.phone, { inputmode: "tel", placeholder: "0911000000" });
+    const phone = inp(b.phone, { inputmode: "tel", placeholder: "0944773627" });
     const address = inp(b.address, { placeholder: "e.g. Meskel Flower, Kirkos, Woreda 02, Addis Ababa" });
     const addressAm = inp(b.address_am, { placeholder: "አድራሻ በአማርኛ", lang: "am" });
     const tin = inp(b.tin, { inputmode: "numeric", maxlength: 10, placeholder: "10 digits (on the receipt)" });
