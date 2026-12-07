@@ -472,6 +472,10 @@ a.btn.ghost { border: 1px solid var(--line); }
 .ask-form { display: flex; gap: .4rem; }
 .ask-form .ask-input { flex: 1; min-width: 0; }
 
+/* add a missing payment photo later */
+.shot-img.add-photo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; padding: 1rem; }
+.shot-img.add-photo .np-label { font-weight: 700; }
+
 
   #app-pos .pos { display: grid; grid-template-columns: 1fr 360px; height: calc(100vh - 52px - 58px); }
   .menu { overflow: auto; padding: .8rem 1rem 2rem; }
@@ -2803,6 +2807,7 @@ const AM = {
   "Menu QR": "የሜኑ QR",
   "Text size": "የጽሑፍ መጠን",
   "Choose photo": "ፎቶ ምረጥ",
+  "Photo added ✓": "ፎቶ ተጨምሯል ✓",
   "Take again": "እንደገና አንሳ",
   "Tip": "ጉርሻ (ቲፕ)",
   "Ask Zebra": "ዜብራን ጠይቅ",
@@ -3791,8 +3796,8 @@ function photoInput(api, onDone) {
       status.textContent = "✓ Photo attached"; onDone("att:" + id);
     } catch (e) { status.textContent = "Photo failed: " + explain(e); onDone(null); }
   };
-  const cam = h("input", { type: "file", accept: "image/*", capture: "environment", onchange: () => picked(cam) });
-  const lib = h("input", { type: "file", accept: "image/*", onchange: () => picked(lib) });
+  const cam = h("input", { type: "file", accept: "image/*", capture: "environment", "data-photo": "camera", onchange: () => picked(cam) });
+  const lib = h("input", { type: "file", accept: "image/*", "data-photo": "gallery", onchange: () => picked(lib) });
   return h("div", { class: "photo-btn" }, h("label", {}, "📷 ", t("Take photo"), cam), h("label", { class: "alt" }, "🖼 ", t("Choose photo"), lib), status);
 }
 /** <img> for a protected attachment ("att:<uuid>"). */
@@ -6188,6 +6193,31 @@ function queuePaymentPhoto(paymentId, b64, meta) {
   return () => outbox.enqueue("payment.proof", { payment_id: paymentId, attachment_id: attId }, meta);
 }
 
+// A payment collected without a photo: take or choose one now. It is linked to the payment (works offline);
+// a photo that is already there is never replaced.
+function addProofPhoto(p, img) {
+  const box = h("div", { class: "shot-img missing add-photo" });
+  const picked = async (input) => {
+    const f = input.files?.[0]; if (!f) return;
+    try {
+      const b64 = await compressPhoto(f, 1400, 0.72);
+      queuePaymentPhoto(p.payment_id, b64, { acting_user_id: user.id })();
+      img.src = "data:image/jpeg;base64," + b64;
+      box.replaceWith(img); p.proof_attachment_id = "pending";
+      toast(t("Photo added ✓"));
+      sync();
+    } catch (e) { toast("Photo failed: " + explain(e), "err"); }
+  };
+  const cam = h("input", { type: "file", accept: "image/*", capture: "environment", "data-photo": "camera", onchange: () => picked(cam) });
+  const lib = h("input", { type: "file", accept: "image/*", "data-photo": "gallery", onchange: () => picked(lib) });
+  box.append(
+    h("div", { class: "np-label" }, "📷 " + t("No photo")),
+    h("div", { class: "photo-btn", style: "justify-content:center" },
+      h("label", {}, "📷 ", t("Take photo"), cam),
+      h("label", { class: "alt" }, "🖼 ", t("Choose photo"), lib)));
+  return box;
+}
+
 async function showMyPhotos() {
   let list = [];
   try { list = await request(`/api/payments/proofs?user=${encodeURIComponent(user.id)}`, null, device.token); } catch {}
@@ -6201,7 +6231,7 @@ async function showMyPhotos() {
         const img = h("img", { class: "shot-img", alt: "payment confirmation" });
         if (p.proof_attachment_id) fetch("/api/attachments/" + p.proof_attachment_id, { headers: { Authorization: "Bearer " + device.token } })
           .then((r) => r.ok ? r.blob() : null).then((b) => { if (b) img.src = URL.createObjectURL(b); }).catch(() => {});
-        return h("div", { class: "card shot" }, p.proof_attachment_id ? img : h("div", { class: "shot-img missing" }, "📷 " + t("No photo")),
+        return h("div", { class: "card shot", "data-payment": p.payment_id }, p.proof_attachment_id ? img : addProofPhoto(p, img),
           h("div", { class: "shot-body" }, h("strong", { class: "num" }, birr(p.amount)),
             h("div", { class: "sub" }, `${p.account} · ${p.provider_reference ?? ""}`),
             h("div", { class: "sub" }, `${p.table_label ? t("Table") + " " + p.table_label + " · " : ""}${timeAddis(p.created_at)}`)));
