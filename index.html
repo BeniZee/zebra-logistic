@@ -3776,7 +3776,7 @@ function categoryPhoto(cat, token, cls = "cat-img") {
 /** Photo input that uploads and remembers the attachment id. */
 function photoInput(api, onDone) {
   const status = h("span", { class: "hint-s" });
-  const input = h("input", { type: "file", accept: "image/*", capture: "environment", onchange: async () => {
+  const input = h("input", { type: "file", accept: "image/*", onchange: async () => {
     const f = input.files?.[0]; if (!f) return;
     status.textContent = "Uploading…";
     try {
@@ -6129,7 +6129,7 @@ function showStaffLogin() {
 function photoButton(current, onPhoto, opts = {}) {
   const preview = h("img", { style: current ? "" : "display:none", src: current ? "data:image/jpeg;base64," + current : "" });
   const result = opts.resultBox ?? h("div", { class: "scan-result" });   // kept across screen refreshes
-  const input = h("input", { type: "file", accept: "image/*", capture: "environment", onchange: async () => {
+  const input = h("input", { type: "file", accept: "image/*", onchange: async () => {
     const f = input.files?.[0]; if (!f) return;
     try {
       const b64 = await compressPhoto(f, 1400, 0.72);
