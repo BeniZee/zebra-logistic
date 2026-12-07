@@ -140,6 +140,8 @@ textarea { font: inherit; padding: .6rem .7rem; border: 1px solid var(--line); b
 .photo-btn .scan-result:empty { display: none; }
 .photo-btn label { background: var(--green-soft); color: var(--green); font-weight: 700; padding: .5rem .7rem; border-radius: 10px; cursor: pointer; white-space: nowrap; }
 .photo-btn input { display: none; }
+.photo-btn label.alt { background: var(--bg, #f6f1ea); color: inherit; border: 1px solid var(--line, #e5ddd3); }
+.photo-btn .photo-lbl { flex: 1 1 100%; font-size: .85rem; color: var(--muted, #6b5444); }
 .photo-btn img { width: 48px; height: 48px; flex: 0 0 48px; object-fit: cover; border-radius: 6px; border: 2px solid var(--green); }
 .chip.warn { background: var(--red-soft); color: var(--red); font-weight: 600; }
 
@@ -1979,7 +1981,9 @@ const DEMO = (() => {
         return { ok: true };
       case "/api/payments/scan":
         // Reading photos needs the real server (Tesseract); the in-browser demo cannot read them.
-        return { engine: false, ok: false, warnings: [], amounts: [] };
+        // So the demo still shows the idea: a sample reading with the bill amount and a made-up reference.
+        return { engine: "demo", ok: true, warnings: [], reference: "DEMO" + String(Date.now()).slice(-6), reference_sure: true,
+          amount: Number(body?.amount || 0) || null, amounts: body?.amount ? [Number(body.amount)] : [], txn_time: new Date().toISOString() };
       case "/api/ask": {          // Ask Zebra — the same questions as the real server, answered from the demo shop
         if (!can("manager")) throw err(403, "PERMISSION_DENIED: reports.view");
         return askDemo(String(body?.q ?? ""));
@@ -2798,6 +2802,8 @@ const AM = {
   "Print QR cards": "QR ካርዶችን አትም",
   "Menu QR": "የሜኑ QR",
   "Text size": "የጽሑፍ መጠን",
+  "Choose photo": "ፎቶ ምረጥ",
+  "Take again": "እንደገና አንሳ",
   "Tip": "ጉርሻ (ቲፕ)",
   "Ask Zebra": "ዜብራን ጠይቅ",
   "Ask about sales, stock, money… (English or አማርኛ)": "ስለ ሽያጭ፣ ክምችት፣ ገንዘብ ይጠይቁ… (አማርኛ ወይም English)",
@@ -3776,7 +3782,7 @@ function categoryPhoto(cat, token, cls = "cat-img") {
 /** Photo input that uploads and remembers the attachment id. */
 function photoInput(api, onDone) {
   const status = h("span", { class: "hint-s" });
-  const input = h("input", { type: "file", accept: "image/*", onchange: async () => {
+  const picked = async (input) => {
     const f = input.files?.[0]; if (!f) return;
     status.textContent = "Uploading…";
     try {
@@ -3784,8 +3790,10 @@ function photoInput(api, onDone) {
       const { id } = await api.call("/api/attachments", { mime: "image/jpeg", data });
       status.textContent = "✓ Photo attached"; onDone("att:" + id);
     } catch (e) { status.textContent = "Photo failed: " + explain(e); onDone(null); }
-  } });
-  return h("div", {}, input, status);
+  };
+  const cam = h("input", { type: "file", accept: "image/*", capture: "environment", onchange: () => picked(cam) });
+  const lib = h("input", { type: "file", accept: "image/*", onchange: () => picked(lib) });
+  return h("div", { class: "photo-btn" }, h("label", {}, "📷 ", t("Take photo"), cam), h("label", { class: "alt" }, "🖼 ", t("Choose photo"), lib), status);
 }
 /** <img> for a protected attachment ("att:<uuid>"). */
 function authImage(api, ref, attrs = {}) {
@@ -6129,7 +6137,7 @@ function showStaffLogin() {
 function photoButton(current, onPhoto, opts = {}) {
   const preview = h("img", { style: current ? "" : "display:none", src: current ? "data:image/jpeg;base64," + current : "" });
   const result = opts.resultBox ?? h("div", { class: "scan-result" });   // kept across screen refreshes
-  const input = h("input", { type: "file", accept: "image/*", onchange: async () => {
+  const picked = async (input) => {
     const f = input.files?.[0]; if (!f) return;
     try {
       const b64 = await compressPhoto(f, 1400, 0.72);
@@ -6137,8 +6145,16 @@ function photoButton(current, onPhoto, opts = {}) {
       onPhoto(b64, null);
       await scanPhoto(b64, result, opts, (scan) => onPhoto(b64, scan));
     } catch (e) { toast("Photo failed: " + explain(e), "err"); }
-  } });
-  return h("div", { class: "photo-btn" }, h("label", {}, "📷 ", t(current ? "Take photo" : "Photo of payment confirmation"), input), preview, result);
+    input.value = "";
+  };
+  // 📷 opens the camera straight away; 🖼 picks a photo or a screenshot the customer sent. Both are scanned.
+  const cam = h("input", { type: "file", accept: "image/*", capture: "environment", "data-photo": "camera", onchange: () => picked(cam) });
+  const lib = h("input", { type: "file", accept: "image/*", "data-photo": "gallery", onchange: () => picked(lib) });
+  return h("div", { class: "photo-btn" },
+    h("div", { class: "photo-lbl" }, t("Photo of payment confirmation")),
+    h("label", {}, "📷 ", t(current ? "Take again" : "Take photo"), cam),
+    h("label", { class: "alt" }, "🖼 ", t("Choose photo"), lib),
+    preview, result);
 }
 /** Ask the server to read the photo; show the result; fill in the reference. */
 async function scanPhoto(b64, box, { amount, setRef } = {}, done = () => {}) {
