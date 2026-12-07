@@ -3807,9 +3807,8 @@ function photoInput(api, onDone) {
       status.textContent = "✓ Photo attached"; onDone("att:" + id);
     } catch (e) { status.textContent = "Photo failed: " + explain(e); onDone(null); }
   };
-  const cam = h("input", { type: "file", accept: "image/*", capture: "environment", "data-photo": "camera", onchange: () => picked(cam) });
-  const lib = h("input", { type: "file", accept: "image/*", "data-photo": "gallery", onchange: () => picked(lib) });
-  return h("div", { class: "photo-btn" }, h("label", {}, "📷 ", t("Take photo"), cam), h("label", { class: "alt" }, "🖼 ", t("Choose photo"), lib), status);
+  const cam = h("input", { type: "file", accept: "image/*", "data-photo": "camera", onchange: () => picked(cam) });
+  return h("div", { class: "photo-btn" }, h("label", {}, "📷 ", t("Take photo"), cam), status);
 }
 /** <img> for a protected attachment ("att:<uuid>"). */
 function authImage(api, ref, attrs = {}) {
@@ -6165,12 +6164,11 @@ function photoButton(current, onPhoto, opts = {}) {
     input.value = "";
   };
   // 📷 opens the camera straight away; 🖼 picks a photo or a screenshot the customer sent. Both are scanned.
-  const cam = h("input", { type: "file", accept: "image/*", capture: "environment", "data-photo": "camera", onchange: () => picked(cam) });
-  const lib = h("input", { type: "file", accept: "image/*", "data-photo": "gallery", onchange: () => picked(lib) });
+  // No forced camera: the phone shows its own menu (Camera / Photos / Files). Forcing the camera
+  // ("capture") is blocked by some phones and in-app browsers, and then nothing opens at all.
+  const cam = h("input", { type: "file", accept: "image/*", "data-photo": "camera", onchange: () => picked(cam) });
   return h("div", { class: "photo-btn" },
-    h("div", { class: "photo-lbl" }, t("Photo of payment confirmation")),
-    h("label", {}, "📷 ", t(current ? "Take again" : "Take photo"), cam),
-    h("label", { class: "alt" }, "🖼 ", t("Choose photo"), lib),
+    h("label", {}, "📷 ", t(current ? "Take again" : "Photo of payment confirmation"), cam),
     preview, result);
 }
 /** Ask the server to read the photo; show the result; fill in the reference. */
@@ -6220,13 +6218,10 @@ function addProofPhoto(p, img) {
       sync();
     } catch (e) { toast("Photo failed: " + explain(e), "err"); }
   };
-  const cam = h("input", { type: "file", accept: "image/*", capture: "environment", "data-photo": "camera", onchange: () => picked(cam) });
-  const lib = h("input", { type: "file", accept: "image/*", "data-photo": "gallery", onchange: () => picked(lib) });
+  const cam = h("input", { type: "file", accept: "image/*", "data-photo": "camera", onchange: () => picked(cam) });
   box.append(
     h("div", { class: "np-label" }, "📷 " + t("No photo")),
-    h("div", { class: "photo-btn", style: "justify-content:center" },
-      h("label", {}, "📷 ", t("Take photo"), cam),
-      h("label", { class: "alt" }, "🖼 ", t("Choose photo"), lib)));
+    h("div", { class: "photo-btn", style: "justify-content:center" }, h("label", {}, "📷 ", t("Take photo"), cam)));
   return box;
 }
 
