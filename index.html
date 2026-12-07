@@ -476,6 +476,14 @@ a.btn.ghost { border: 1px solid var(--line); }
 .shot-img.add-photo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; padding: 1rem; }
 .shot-img.add-photo .np-label { font-weight: 700; }
 
+/* adding items to an open table */
+.adding-banner { position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+  background: #f5c542; color: #2b1a10; padding: .6rem .9rem; font-size: .95rem; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.adding-banner .sub { font-weight: 400; }
+.adding-banner .btn { background: rgba(255,255,255,.85); }
+.order-pill.adding { background: #f5c542 !important; color: #2b1a10 !important; }
+.order-pill.adding:disabled { opacity: .95; }
+
 
   #app-pos .pos { display: grid; grid-template-columns: 1fr 360px; height: calc(100vh - 52px - 58px); }
   .menu { overflow: auto; padding: .8rem 1rem 2rem; }
@@ -2807,6 +2815,9 @@ const AM = {
   "Menu QR": "የሜኑ QR",
   "Text size": "የጽሑፍ መጠን",
   "Choose photo": "ፎቶ ምረጥ",
+  "Adding items to": "ዕቃ እየጨመሩ ነው ለ",
+  "tap products, then Send": "ዕቃዎችን ይጫኑ፣ ከዚያ ላክ",
+  "Tap products to add to": "ለመጨመር ዕቃዎችን ይጫኑ፦",
   "Photo added ✓": "ፎቶ ተጨምሯል ✓",
   "Take again": "እንደገና አንሳ",
   "Tip": "ጉርሻ (ቲፕ)",
@@ -5825,7 +5836,8 @@ function showTables() {
           h("span", { class: `tag ${cls}` }, t(label) + (i.status === "ready" || i.status === "served" ? (i.made_by ? ` · ${i.made_by}` : "") : "")));
       }),
       h("div", { class: "actions", style: "margin-top:.5rem" },
-        o.mine === false ? "" : h("button", { class: "btn ghost small", onclick: () => { addingTo = { id: o.id, label: o.table_label ? t("Table") + " " + o.table_label : o.order_no }; order = newOrder(); close(); render(); } }, "+ " + t("Add items")),
+        o.mine === false ? "" : h("button", { class: "btn ghost small", onclick: () => { addingTo = { id: o.id, label: o.table_label ? t("Table") + " " + o.table_label : o.order_no }; order = newOrder(); close(); render();
+          toast(`➕ ${t("Adding items to")} ${addingTo.label}`); window.scrollTo({ top: 0, behavior: "smooth" }); } }, "+ " + t("Add items")),
         o.mine === false ? "" : h("button", { class: "btn ghost small", onclick: () => {
           outbox.enqueue("order.served", { order_id: o.id }, { acting_user_id: user.id });
           (o.items ?? []).forEach((i) => (i.status = "served")); close(); toast(t("Served") + " ✓"); sync();
@@ -6694,11 +6706,18 @@ function render() {
       h("div", { class: "recent" }, h("div", { class: "muted", style: "margin:.4rem 0 .2rem" }, t("Recent orders")), h("div", { id: "recent" })),
       credit()));
 
-  root.replaceChildren(topbar, h("div", { class: "pos" }, menu, cart));
-  if (narrow && order.lines.length) {
+  const addBanner = addingTo ? h("div", { class: "adding-banner", "data-adding": addingTo.label },
+    h("span", {}, "➕ ", h("strong", {}, `${t("Adding items to")} ${addingTo.label}`), h("span", { class: "sub" }, " — " + t("tap products, then Send"))),
+    h("button", { class: "btn ghost small", onclick: () => { addingTo = null; order = newOrder(); render(); } }, t("Cancel"))) : "";
+  root.replaceChildren(topbar, addBanner, h("div", { class: "pos" }, menu, cart));
+  if (narrow && (order.lines.length || addingTo)) {
     // phones: a bar at the bottom shows the order; it hides once the order itself is on screen
-    const pill = h("button", { class: "order-pill", onclick: () => root.querySelector(".cart")?.scrollIntoView({ behavior: "smooth" }) },
-      h("span", {}, `🛒 ${order.lines.reduce((a, l) => a + l.qty, 0)} · ${t("Active order")}`), h("strong", { class: "num" }, birr(total())));
+    const n = order.lines.reduce((a, l) => a + l.qty, 0);
+    const pill = addingTo
+      ? h("button", { class: "order-pill adding", disabled: !n, onclick: () => (n ? sendOrder() : null) },
+          h("span", {}, n ? `➕ ${n} · ${t("Send")} → ${addingTo.label}` : `➕ ${t("Tap products to add to")} ${addingTo.label}`), n ? h("strong", { class: "num" }, birr(total())) : "")
+      : h("button", { class: "order-pill", onclick: () => root.querySelector(".cart")?.scrollIntoView({ behavior: "smooth" }) },
+          h("span", {}, `🛒 ${n} · ${t("Active order")}`), h("strong", { class: "num" }, birr(total())));
     root.append(pill);
     if (typeof IntersectionObserver !== "undefined") {
       window.__pillObs?.disconnect();
