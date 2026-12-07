@@ -527,7 +527,14 @@ a.btn.ghost { border: 1px solid var(--line); }
   .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   .seg button { flex: 1; border-radius: 0; background: var(--field); padding: .45rem; font-size: .85rem; }
   .seg button.active { background: var(--green); color: #fff; }
-  .lines { flex: 1; overflow: auto; padding: .4rem 1rem; }
+  .cart { overflow-y: auto; }
+  /* at least ~3 order lines always visible; the payment part scrolls below */
+  .lines { flex: 1 0 auto; min-height: 9.5rem; max-height: 45vh; overflow: auto; padding: .4rem 1rem; }
+  .route-tag { display: inline-block; font-size: .7rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px; vertical-align: middle;
+    background: var(--field); color: var(--muted); white-space: nowrap; }
+  .route-tag.kitchen { background: #fde8d4; color: #8a4a12; }
+  .route-tag.barista { background: #e6dccf; color: #5b3a26; }
+  .send-route { display: block; font-size: .8rem; font-weight: 600; opacity: .9; margin-top: .15rem; }
   .line { display: grid; grid-template-columns: 1fr auto; gap: .2rem .5rem; padding: .55rem 0; border-bottom: 1px dashed var(--line); }
   .line-opts { font-size: .78rem; color: var(--green); font-weight: 650; }
   .opt-chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .1rem; }
@@ -799,7 +806,7 @@ html, body { max-width:100%; overflow-x:hidden; }
   <div id="app-pos"></div>
 </div>
 <div id="view-kitchen" class="view">
-  <div class="hint">Each ticket shows which waiter it is for. Breakfast goes to <b>Kitchen</b>; coffee, tea and juices go to <b>Barista</b>. Tap Start → Ready — the system records who made it. Logged in as <b>Barista One</b>; to see the chef's screen tap Sign out and use cook <b>0911000005</b> / PIN <b>5555</b>.</div>
+  <div class="hint">Each ticket shows which waiter it is for. All food goes to the <b>🍳 Kitchen</b> (chef); coffee, tea, juices and shakes go to the <b>☕ Barista</b>; soft drinks &amp; water the waiter takes from the fridge. Switch screens with the 🍳 / ☕ buttons. Tap Start → Ready — the system records who made it. Logged in as <b>Barista One</b>; to see the chef's screen tap Sign out and use cook <b>0911000005</b> / PIN <b>5555</b>.</div>
   <div id="app-kitchen"></div>
 </div>
 <div id="view-manager" class="view">
@@ -3393,6 +3400,7 @@ const AM = {
   "Team today": "የዛሬ ቡድን", "Waiters": "አስተናጋጆች", "Made by barista & kitchen": "በባሪስታና በወጥ ቤት የተሰራ",
   "Cash to hand in": "የሚያስረክበው ጥሬ ገንዘብ", "Telebirr / bank": "ቴሌብር / ባንክ", "Open tables": "ያልተከፈሉ ጠረጴዛዎች", "Items": "እቃዎች",
   "Description (shown on the customer menu)": "መግለጫ (ደንበኞች በሚያዩት ሜኑ ላይ)", "Place in its section (1 = first)": "በክፍሉ ውስጥ ያለው ቦታ (1 = መጀመሪያ)", "end": "መጨረሻ", "e.g. Diced chicken with lettuce, tomatoes & onions": "ለምሳሌ የተከተፈ ዶሮ ከሰላጣ፣ ቲማቲምና ሽንኩርት ጋር",
+  "Waiter brings": "አስተናጋጅ ያመጣል", "food": "ምግብ", "drinks": "መጠጥ",
   "Expense": "ወጪ", "Category": "ዓይነት", "Description": "መግለጫ", "Price": "ዋጋ", "Active": "ንቁ", "Role": "ሚና",
 };
 let lang = localStorage.getItem("zb.lang") || "en";
@@ -3701,11 +3709,12 @@ class Api {
   }
 }
 
-function toast(msg, kind = "ok") {
+function toast(msg, kind = "ok", ms = 3500) {
+  if (typeof kind === "number") [kind, ms] = ["ok", kind];
   const el = h("div", { class: `toast ${kind}` }, msg);
   document.body.append(el);
   setTimeout(() => el.classList.add("show"));
-  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3500);
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, ms);
 }
 
 /** Friendly text for database error codes. */
@@ -5931,6 +5940,26 @@ function showTables() {
   });
 }
 
+// Where each item is made: the section's station (Settings → Menu → section). Food → chef, drinks → barista,
+// soft drinks & water → nobody makes it, the waiter takes it from the fridge.
+const ROUTE = { kitchen: ["🍳", "Chef"], barista: ["☕", "Barista"], none: ["🥤", "Waiter brings"] };
+function stationOf(l) {
+  const p = (catalog?.products ?? []).find((x) => x.id === l.product_id);
+  return (catalog?.categories ?? []).find((c) => c.id === p?.category_id)?.station ?? "none";
+}
+function routeTag(l) {
+  const st = stationOf(l), [icon, who] = ROUTE[st] ?? ROUTE.none;
+  return h("span", { class: "route-tag " + st, "data-station": st }, `${icon} ${t(who)}`);
+}
+function routeSummary(lines, withNames = false) {
+  return ["kitchen", "barista", "none"].map((st) => {
+    const ls = lines.filter((l) => stationOf(l) === st);
+    if (!ls.length) return "";
+    const [icon, who] = ROUTE[st];
+    return `${icon} ${t(who)} ` + (withNames ? ls.map((l) => `${l.qty}× ${pick(l)}`).join(", ") : ls.reduce((n, l) => n + l.qty, 0));
+  }).filter(Boolean).join(withNames ? "  ·  " : " · ");
+}
+
 function sendOrder() {
   if (!order.lines.length) return;
   const meta = { acting_user_id: user.id };
@@ -5939,7 +5968,7 @@ function sendOrder() {
       items: order.lines.map((l) => ({ id: l.id, product_id: l.product_id, qty: l.qty, options: l.options ?? [] })) }, meta);
     const target = allMyOrders().find((o) => o.id === addingTo.id);
     if (target) { target.items = [...(target.items ?? []), ...order.lines.map((l) => ({ ...l, status: "pending" }))]; target.total = Number(target.total) + total(); }
-    toast(`${t("Sent")} → ${addingTo.label}`);
+    toast(`${t("Sent")} → ${addingTo.label} — ${routeSummary(order.lines, true)}`, 6000);
     addingTo = null;
   } else {
     const orderNo = nextOrderNo();
@@ -5953,7 +5982,7 @@ function sendOrder() {
     local.push({ id: order.id, order_no: orderNo, table_label: order.table || null, order_type: order.type, total: total(), local: true,
       items: order.lines.map((l) => ({ id: l.id, product_id: l.product_id, name: l.name, name_am: l.name_am, qty: l.qty, price: l.price, note: optionText(l) || null, status: "pending" })) });
     save(localOpenKey(), local);
-    toast(onlyMaker() ? `${t("Sent — the cashier collects the payment")} · ${orderNo}` : `${t("Sent to barista / kitchen")} · ${orderNo}`);
+    toast(`${onlyMaker() ? t("Sent — the cashier collects the payment") : t("Sent to barista / kitchen")} · ${orderNo} — ${routeSummary(order.lines, true)}`, 6000);
   }
   order = newOrder();
   render();
@@ -6745,7 +6774,7 @@ function render() {
         (catalog.tables ?? []).length ? h("button", { class: "btn ghost small", style: "white-space:nowrap", onclick: showFloor }, "▦ " + t("Choose table")) : "") : ""),
     h("div", { class: "lines" },
       order.lines.length ? order.lines.map((l) => h("div", { class: "line" },
-        h("div", {}, pick(l), optionText(l) ? h("div", { class: "line-opts" }, optionText(l)) : "",
+        h("div", {}, pick(l), " ", routeTag(l), optionText(l) ? h("div", { class: "line-opts" }, optionText(l)) : "",
           h("div", { class: "muted num", style: "font-size:.8rem" }, l.reward ? "🎁 " + t("Free — loyalty") : birr(l.price))),
         h("div", { class: "num", style: "text-align:right;font-weight:600" }, l.reward ? t("Free") : birr(l.price * l.qty)),
         h("div", { class: "qty" },
@@ -6770,7 +6799,8 @@ function render() {
         "％ " + (Number(order.discount) ? t("Change discount") : t("Discount"))) : "",
       h("div", { class: "muted", style: "font-size:.75rem;margin-top:-.4rem" }, t("VAT included")),
       h("button", { class: "btn", style: "padding:.85rem;font-size:1.02rem", disabled: !order.lines.length, onclick: sendOrder },
-        addingTo ? `${t("Send")} → ${addingTo.label}` : `${t("Send to barista / kitchen")}`),
+        addingTo ? `${t("Send")} → ${addingTo.label}` : `${t("Send to barista / kitchen")}`,
+        order.lines.length ? h("span", { class: "send-route" }, routeSummary(order.lines)) : ""),
       onlyMaker() ? h("div", { class: "muted", style: "text-align:center;font-size:.82rem" }, "💵 " + t("The cashier collects the payment for your orders.")) : "",
       addingTo || onlyMaker() ? "" : h("div", { class: "muted", style: "text-align:center;font-size:.78rem" }, t("or take payment now:")),
       ...(addingTo || onlyMaker() ? [] : order.payments.map((p, i) => paymentRow(p, i))),
@@ -6916,9 +6946,9 @@ function render() {
     h("div", { class: "topbar" },
       h("div", { class: "brand" }, brandMark(), h("small", {}, who(api.session?.user ?? { full_name: me }, api.session?.token, t(station === "barista" ? "Barista screen" : "Kitchen screen")))),
       h("div", { class: "spacer" }),
-      h("span", { class: "lang-toggle" }, ...[["kitchen", "Kitchen"], ["barista", "Barista"]].map(([k, l]) =>
-        h("button", { class: station === k ? "active" : "", onclick: () => {
-          station = k; seen = null; localStorage.setItem("zb.kitchen.station", k); load(); } }, t(l)))),
+      h("span", { class: "lang-toggle station-pick" }, ...[["kitchen", "🍳 ", "Kitchen", "food"], ["barista", "☕ ", "Barista", "drinks"]].map(([k, icon, l, what]) =>
+        h("button", { class: station === k ? "active" : "", "data-station": k, title: t(what), onclick: () => {
+          station = k; seen = null; localStorage.setItem("zb.kitchen.station", k); load(); } }, icon + t(l), h("small", { class: "nav-label" }, ` · ${t(what)}`)))),
       h("button", { class: "take-order", onclick: () => { location.href = "/pos/"; } }, "🧾 " + t("Take an order")),
       settingsButton(showSettings),
       langToggle(render),
