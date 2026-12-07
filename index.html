@@ -742,13 +742,14 @@ html, body { max-width:100%; overflow-x:hidden; }
 .demo-tabs::-webkit-scrollbar { display:none; }
 .demo-tabs button { flex:none; white-space:nowrap; }
 @media (max-width:700px) {
-  .demo-bar { padding:.35rem .4rem; gap:.3rem; flex-wrap:nowrap; }
+  /* every demo button visible on a phone: they wrap into rows, nothing hidden off the edge */
+  .demo-bar { padding:.35rem .4rem; gap:.3rem; flex-wrap:wrap; }
   .demo-bar .title { display:none; }
-  .demo-tabs { flex:1 1 auto; }
-  .demo-tabs button { padding:.4rem .6rem; font-size:.8rem; }
-  .net { font-size:.72rem; margin-left:0; flex:none; gap:.25rem; } .net button { padding:.35rem .5rem; }
+  .demo-tabs { flex:1 1 100%; flex-wrap:wrap; overflow:visible; }
+  .demo-tabs button { padding:.4rem .55rem; font-size:.8rem; flex:1 1 auto; }
+  .net { font-size:.72rem; margin-left:auto; flex:none; gap:.25rem; } .net button { padding:.35rem .5rem; }
   #view-owner.active, #view-me.active, #view-home.active, #view-guest.active { padding:0; }
-  .phone { border-width:0; border-radius:0; box-shadow:none; height:calc(100dvh - 52px); width:100%; }
+  .phone { border-width:0; border-radius:0; box-shadow:none; height:calc(100dvh - var(--demo-bar-h, 52px)); width:100%; }
   .side-note { display:none; }
   .hint { font-size:.78rem; padding:.35rem .6rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; cursor:pointer; }
   .hint.open { display:block; }
@@ -9072,6 +9073,8 @@ window.__demoOpen = (path) => {
   const view = { "/owner/": "owner", "/manager/": "manager", "/pos/": "pos", "/kitchen/": "kitchen", "/me/": "me", "/home/": "home", "/menu/": "guest" }[path] ?? "home";
   document.querySelector(`.demo-tabs button[data-view="${view}"]`)?.click();
 };
+const fitBar = () => document.documentElement.style.setProperty("--demo-bar-h", (document.querySelector(".demo-bar")?.offsetHeight ?? 52) + "px");
+addEventListener("resize", fitBar); fitBar();
 document.querySelectorAll(".demo-tabs button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".demo-tabs button").forEach((x) => x.classList.toggle("active", x === b));
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + b.dataset.view));
