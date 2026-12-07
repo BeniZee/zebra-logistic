@@ -1190,7 +1190,7 @@ const DEMO = (() => {
     ["bank_fees", "Bank & payment fees", "የባንክ ክፍያዎች"], ["other_expenses", "Other expenses", "ሌሎች ወጪዎች"]].map(([key, name, name_am]) => ({ key, name, name_am }));
   const limits = { purchase: [5000, 1000], expense: [5000, 1000], employee_payment: [3000, 0] };
   // Business details from Bmore's trade license (same as the real sample data)
-  const biz = { owner_legal_name: "Liza (sample)", tin: "0000000000", phone: "0911000000", vat_reg_no: null,
+  const biz = { owner_legal_name: "Liza (sample)", tin: "0000000000", phone: "0911000000", vat_reg_no: "00000000000",
     address: "Meskel Flower, Kirkos, Woreda 02, Addis Ababa", address_am: "መስቀል ፍላወር፣ ቂርቆስ ክ/ከተማ፣ ወረዳ 02፣ የቤት ቁ. አዲስ አበባ",
     license_no: "SAMPLE-LICENSE-0001", registration_no: "SAMPLE-REG-0001", license_renewed_for: 2018,
     // Menu QR: empty = the app's own customer menu (live prices, table number), as after go-live
