@@ -1197,7 +1197,7 @@ const DEMO = (() => {
     ["bank_fees", "Bank & payment fees", "የባንክ ክፍያዎች"], ["other_expenses", "Other expenses", "ሌሎች ወጪዎች"]].map(([key, name, name_am]) => ({ key, name, name_am }));
   const limits = { purchase: [5000, 1000], expense: [5000, 1000], employee_payment: [3000, 0] };
   // Business details from Bmore's trade license (same as the real sample data)
-  const biz = { owner_legal_name: "Liza (sample)", tin: "0000000000", phone: "0911000000", vat_reg_no: "00000000000",
+  const biz = { owner_legal_name: "Liza (sample)", tin: "0014243978", phone: "0911000000", vat_reg_no: "28919300824",
     address: "Meskel Flower, Kirkos, Woreda 02, Addis Ababa", address_am: "መስቀል ፍላወር፣ ቂርቆስ ክ/ከተማ፣ ወረዳ 02፣ የቤት ቁ. አዲስ አበባ",
     license_no: "SAMPLE-LICENSE-0001", registration_no: "SAMPLE-REG-0001", license_renewed_for: 2018,
     // Menu QR: empty = the app's own customer menu (live prices, table number), as after go-live
@@ -6546,6 +6546,10 @@ function completeSale() {
 }
 
 // ------------------------------------------------------------------ receipt
+// TIN and VAT number on every receipt (printed, on screen and shared), each shown when it is set.
+function taxIdLine(b) {
+  return [b.tin ? `${t("TIN")} ${b.tin}` : "", b.vat_reg_no ? `${t("VAT No.")} ${b.vat_reg_no}` : ""].filter(Boolean).join(" · ");
+}
 function receiptView(r) {
   const b = catalog.business ?? {};
   const vat = b.tax_regime === "vat" && b.prices_include_tax ? Math.round(r.total * Number(b.tax_rate) / (100 + Number(b.tax_rate)) * 100) / 100 : 0;
@@ -6553,7 +6557,7 @@ function receiptView(r) {
     brand.logo ? h("img", { src: brand.logo, alt: b.name ?? "", class: "receipt-logo" }) : h("div", { class: "c b" }, b.name ?? ""), b.name_am ? h("div", { class: "c" }, b.name_am) : "",
     (getLang() === "am" && b.address_am) || b.address ? h("div", { class: "c s" }, (getLang() === "am" && b.address_am) || b.address) : "",
     b.phone ? h("div", { class: "c s" }, `${t("Tel")} ${fmtPhone(b.phone)}`) : "",
-    b.tin ? h("div", { class: "c s" }, `${t("TIN")} ${b.tin}${b.vat_reg_no ? ` · ${t("VAT No.")} ${b.vat_reg_no}` : ""}`) : "",
+    taxIdLine(b) ? h("div", { class: "c s tax-ids" }, taxIdLine(b)) : "",
     b.receipt_header ? h("div", { class: "c s" }, b.receipt_header) : "",
     h("hr"),
     h("div", { class: "s" }, `${r.order_no} · ${t(r.type === "takeaway" ? "Takeaway" : r.type === "delivery" ? "Delivery" : "Dine in")}${r.table ? " · " + t("Table") + " " + r.table : ""}`),
@@ -6593,7 +6597,7 @@ const fmtPhone = (p) => String(p ?? "").replace(/^(\d{4})(\d{6})$/, "$1 $2");
 function receiptText(r) {
   const b = catalog.business ?? {};
   const L = [`${b.name ?? ""}${b.name_am ? " / " + b.name_am : ""}`,
-    (getLang() === "am" && b.address_am) || b.address || "", b.phone ? `${t("Tel")} ${fmtPhone(b.phone)}` : "", b.tin ? `${t("TIN")} ${b.tin}` : "",
+    (getLang() === "am" && b.address_am) || b.address || "", b.phone ? `${t("Tel")} ${fmtPhone(b.phone)}` : "", taxIdLine(b),
     "", `${r.order_no} · ${dualDate(r.at)} ${timeAddis(r.at)}`,
     ...r.lines.map((l) => `${l.qty} × ${pick(l)}${optionText(l) ? ` (${optionText(l)})` : ""}  ${l.reward ? t("Free") : birr(l.qty * l.price)}`),
     Number(r.discount) ? `${t("Discount")}  −${birr(r.discount)}` : "", `${t("Total")}: ${birr(r.total)}`,
