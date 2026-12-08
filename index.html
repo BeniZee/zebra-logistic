@@ -64,6 +64,7 @@ input:focus, select:focus { outline: 2px solid var(--green-2); outline-offset: 0
   box-shadow: var(--shadow); padding: 1rem; }
 .grid { display: grid; gap: .8rem; }
 .kpis { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+@media (min-width: 900px) { .kpis { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
 .kpi .label { font-size: .8rem; color: var(--muted); }
 .kpi .value { font-size: clamp(1.02rem, 4.4vw, 1.35rem); font-weight: 750; margin-top: .25rem; white-space: nowrap; }
 .kpi.bad .value { color: var(--red); }
@@ -256,11 +257,13 @@ textarea { font: inherit; padding: .6rem .7rem; border: 1px solid var(--line); b
 .ico { display: inline-flex; line-height: 0; }
 .dash-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .4rem 0 .8rem; }
 .dash-head .btn { display: inline-flex; align-items: center; gap: .25rem; }
-.dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .7rem; }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; }
+/* on a computer the tiles share the full width, so big numbers are never cut off */
+@media (min-width: 900px) { .dash-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); } }
 .dash-card { padding: .85rem .9rem; display: grid; gap: .15rem; }
 .dash-label { display: flex; align-items: center; gap: .4rem; font-weight: 650; font-size: .88rem; color: var(--ink); }
 .dash-label .ico { color: var(--green); }
-.dash-value { font-size: clamp(1.15rem, 5.2vw, 1.55rem); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-value { font-size: clamp(1.15rem, 5.2vw, 1.55rem); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
 .dash-sub { font-size: .78rem; min-height: 1.1em; }
 .delta.up { color: #2f7d4f; font-weight: 700; } .delta.down { color: var(--red); font-weight: 700; }
 :root[data-theme="dark"] .delta.up { color: #7fcf9b; }
