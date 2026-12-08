@@ -1036,6 +1036,7 @@ const DEMO = (() => {
     pasta: ["Spaghetti (dry)", "ፓስታ (ስፓጌቲ)", "g", 0.12, 6000, 2000], chicken: ["Chicken breast", "የዶሮ ስጋ", "g", 0.85, 4500, 2000],
     wrap: ["Wrap bread (tortilla)", "የራፕ ቂጣ", "pcs", 20, 40, 20],
     cup: ["Takeaway cup", "የመውሰጃ ኩባያ", "pcs", 4, 80, 100],
+    fuel: ["Generator fuel", "የጀነሬተር ነዳጅ", "ml", 0.12, 35000, 20000],   // not in any recipe
   };
   const items = Object.fromEntries(Object.entries(stock).map(([k, [name, name_am, unit, cost, qty, reorder]]) =>
     [k, { item_id: k, name, name_am, unit, avg_cost: cost, qty, reorder_level: reorder }]));
