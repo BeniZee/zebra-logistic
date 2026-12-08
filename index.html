@@ -1139,6 +1139,11 @@ const DEMO = (() => {
                            ["spaghetti", "Tomato Spaghetti"], ["vegetable-spaghetti", "Vegetable Spaghetti"], ["tuna-spaghetti", "Tuna Spaghetti"], ["chicken-wrap", "Chicken Wrap"], ["mixed-salad", "Mixed Salad"]]) {
     const pr = products.find((x) => x.name === name); if (pr) pr.image_attachment_id = "att-" + k;
   }
+  // every other menu photo (database/seed/assets/menu/<item-name>.jpg, added with tools/menu/add_photo.py)
+  for (const pr of products) {
+    const k = pr.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (!pr.image_attachment_id && SEED_PHOTOS[k]) pr.image_attachment_id = "att-" + k;
+  }
   const accounts = [
     { id: "fa-cash", name: "Cash register", kind: "cash", institution_code: null, institution_name: null, integration_level: 1, balance: 15000 },
     { id: "fa-cbe", name: "CBE business account", kind: "bank", institution_code: "CBE", institution_name: "Commercial Bank of Ethiopia", integration_level: 1, balance: 250000 },
