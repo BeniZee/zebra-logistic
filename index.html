@@ -1202,7 +1202,7 @@ const DEMO = (() => {
     ["bank_fees", "Bank & payment fees", "የባንክ ክፍያዎች"], ["other_expenses", "Other expenses", "ሌሎች ወጪዎች"]].map(([key, name, name_am]) => ({ key, name, name_am }));
   const limits = { purchase: [5000, 1000], expense: [5000, 1000], employee_payment: [3000, 0] };
   // Business details from Bmore's trade license (same as the real sample data)
-  const biz = { owner_legal_name: "Liza (sample)", tin: "0014243978", phone: "0944773627", vat_reg_no: "28919300824",
+  const biz = { owner_legal_name: "Liza (sample)", tin: "0014243978", phone: "0944773627", vat_reg_no: "28919300824", prices_include_tax: false,
     address: "Meskel Flower, Kirkos, Woreda 02, Addis Ababa", address_am: "መስቀል ፍላወር፣ ቂርቆስ ክ/ከተማ፣ ወረዳ 02፣ የቤት ቁ. አዲስ አበባ",
     license_no: "SAMPLE-LICENSE-0001", registration_no: "SAMPLE-REG-0001", license_renewed_for: 2018,
     // Menu QR: empty = the app's own customer menu (live prices, table number), as after go-live
@@ -1329,9 +1329,11 @@ const DEMO = (() => {
     return { phone, every, category_ids: settings.loyalty_category_ids, name: c?.name ?? null, stamps: c?.stamps ?? 0, rewards_used: c?.rewards_used ?? 0,
              ready: every > 0 ? Math.floor((c?.stamps ?? 0) / every) : 0, known: !!c }; };
   const countsForLoyalty = (pr) => !settings.loyalty_category_ids.length || settings.loyalty_category_ids.includes(pr.category_id);
+  // Bmore's menu prices are before VAT: 15% is added when paying (biz.prices_include_tax false)
   const totals = (o) => {
-    const due = Math.max(0, o.items.reduce((s, it) => s + it.qty * it.unit_price, 0) - Number(o.discount || 0));
-    return { due, tax: r2((due * 15) / 115) };
+    const net = Math.max(0, o.items.reduce((s, it) => s + it.qty * it.unit_price, 0) - Number(o.discount || 0));
+    if (biz.prices_include_tax === false) { const due = r2(net * 1.15); return { due, tax: r2(due - net) }; }
+    return { due: net, tax: r2((net * 15) / 115) };
   };
   function createOrder(p, user) {
     if (orders.some((o) => o.id === p.id)) return;
@@ -1468,12 +1470,13 @@ const DEMO = (() => {
     for (const pay of pays) if (!(acct(pay[0]).kind === "cash" && waiterOnly(waiter))) acct(pay[0]).balance -= pay[1]; // opening balances already include morning sales
     return o;
   };
-  seedOrder("P2-0001", "2", W1, [["Macchiato", 4], ["Croissant Plain", 2]], [["fa-cash", 1000]], { minsAgo: 240 });
-  seedOrder("P2-0002", "7", W2, [["Foul", 2], ["Espresso", 2]], [["fa-tele", 640, "TB-ABC123", true]], { minsAgo: 200, tip: 30 });
-  seedOrder("P2-0003", null, W1, [["Avocado Juice", 2], ["Pancake", 1]], [["fa-cash", 900]], { minsAgo: 170 });
-  seedOrder("P2-0004", "3", W2, [["Chicken Wrap", 1], ["Ginger Tea", 2]], [["fa-cbe", 540, "CBE-55102", true]], { minsAgo: 130, tip: 20 });
-  seedOrder("P2-0005", "5", W1, [["Café Latte", 2], ["Chechebsa", 1]], [["fa-tele", 620, "TB-77120", false]], { minsAgo: 90 });
-  seedOrder("P2-0006", "1", W2, [["Black Tea", 3], ["Scrambled Egg", 1]], [["fa-cash", 470]], { minsAgo: 60 });
+    // sample bills: menu prices + 15% VAT
+  seedOrder("P2-0001", "2", W1, [["Macchiato", 4], ["Croissant Plain", 2]], [["fa-cash", 1150]], { minsAgo: 240 });
+  seedOrder("P2-0002", "7", W2, [["Foul", 2], ["Espresso", 2]], [["fa-tele", 736, "TB-ABC123", true]], { minsAgo: 200, tip: 30 });
+  seedOrder("P2-0003", null, W1, [["Avocado Juice", 2], ["Pancake", 1]], [["fa-cash", 1035]], { minsAgo: 170 });
+  seedOrder("P2-0004", "3", W2, [["Chicken Wrap", 1], ["Ginger Tea", 2]], [["fa-cbe", 621, "CBE-55102", true]], { minsAgo: 130, tip: 20 });
+  seedOrder("P2-0005", "5", W1, [["Café Latte", 2], ["Chechebsa", 1]], [["fa-tele", 713, "TB-77120", false]], { minsAgo: 90 });
+  seedOrder("P2-0006", "1", W2, [["Black Tea", 3], ["Scrambled Egg", 1]], [["fa-cash", 540.5]], { minsAgo: 60 });
   seedOrder("P2-0007", "9", W1, [["Macchiato", 2], ["Scrambled Egg", 1]], [], { open: true, minsAgo: 8, prep: ["ready", "preparing"] });
   seedOrder("P2-0008", "4", W2, [["Orange Juice", 1], ["Special Omelet", 2]], [], { open: true, minsAgo: 3, prep: "pending" });
 
@@ -1753,7 +1756,7 @@ const DEMO = (() => {
       const soldOut = (x) => Object.entries(x.recipe ?? {}).some(([k, need]) => items[k] && items[k].qty < need);
       return {
         business: { id: "b-1", name: "Bmore Coffee", name_am: "ቢሞር ቡና", brand_color: branding.brand_color, brand_accent: branding.brand_accent,
-          logo: branding.logo_attachment_id, logo_dark: branding.logo_dark_attachment_id, prices_include_tax: true, address: "Gabon St, Meskel Flower, Addis Ababa" },
+          logo: branding.logo_attachment_id, logo_dark: branding.logo_dark_attachment_id, prices_include_tax: biz.prices_include_tax !== false, address: "Gabon St, Meskel Flower, Addis Ababa" },
         table: tables.some((x) => x.label === q.get("t")) ? q.get("t") : null,
         categories: categories.filter((c) => live.some((x) => x.category_id === c.id)).sort((a, b) => a.sort_order - b.sort_order)
           .map((c) => ({ id: c.id, name: c.name, name_am: c.name_am, image: c.image_attachment_id ?? null })),
@@ -1804,7 +1807,7 @@ const DEMO = (() => {
           branches: [{ id: "br-1", name: "Meskel Flower", name_am: "መስቀል ፍላወር" }] };
       case "/api/sales/catalog":
         return { business: { name: "Bmore Coffee", name_am: "ቢሞር ቡና", ...biz,
-            tax_regime: "vat", tax_rate: 15, prices_include_tax: true, ...settings, ...branding },
+            tax_regime: "vat", tax_rate: 15, ...settings, ...branding, prices_include_tax: biz.prices_include_tax !== false },
           categories: categories.filter((c) => products.some((x) => x.category_id === c.id && x.is_active !== false)).sort((a, b) => a.sort_order - b.sort_order),
           options: options.filter((o) => o.is_active).map(({ recipe_change, ...o }) => o),
           products: products.filter((x) => x.is_active !== false).sort(menuOrder).map(({ recipe, ...x }) => ({ ...x, image_attachment_id: x.image_attachment_id ?? null })),
@@ -2265,6 +2268,7 @@ const DEMO = (() => {
         if (body.tin && !/^[0-9]{10}$/.test(body.tin)) throw err(400, "VALIDATION: TIN must be 10 digits");
         if (body.phone && !/^(\+?251|0)[0-9]{9}$/.test(body.phone.replace(/[^0-9+]/g, ""))) throw err(400, "VALIDATION: phone must look like 0944773627");
         for (const k of ["owner_legal_name", "tin", "phone", "vat_reg_no", "address", "address_am", "license_no", "registration_no"]) if (k in body) biz[k] = body[k] || null;
+        if ("prices_include_tax" in body) biz.prices_include_tax = body.prices_include_tax !== false;
         if ("license_renewed_for" in body) biz.license_renewed_for = Number(body.license_renewed_for) || null;
         for (const k of ["receipt_header", "receipt_footer", "receipt_footer_am"]) if (k in body) settings[k] = body[k];
         Object.assign(settings, { tax_regime: body.tax_regime, tax_rate: body.tax_regime === "none" ? 0 : Number(body.tax_rate) });
@@ -3406,6 +3410,7 @@ const AM = {
   "Cash to hand in": "የሚያስረክበው ጥሬ ገንዘብ", "Telebirr / bank": "ቴሌብር / ባንክ", "Open tables": "ያልተከፈሉ ጠረጴዛዎች", "Items": "እቃዎች",
   "Description (shown on the customer menu)": "መግለጫ (ደንበኞች በሚያዩት ሜኑ ላይ)", "Place in its section (1 = first)": "በክፍሉ ውስጥ ያለው ቦታ (1 = መጀመሪያ)", "end": "መጨረሻ", "e.g. Diced chicken with lettuce, tomatoes & onions": "ለምሳሌ የተከተፈ ዶሮ ከሰላጣ፣ ቲማቲምና ሽንኩርት ጋር",
   "Waiter brings": "አስተናጋጅ ያመጣል", "food": "ምግብ", "drinks": "መጠጥ",
+  "Subtotal": "ንዑስ ድምር", "VAT": "ተ.እ.ታ", "added": "ተጨምሯል", "VAT on the menu prices": "ተ.እ.ታ በሜኑ ዋጋዎች", "Menu prices include VAT": "የሜኑ ዋጋዎች ተ.እ.ታን ያካትታሉ", "Menu prices are before VAT — add VAT when paying": "የሜኑ ዋጋዎች ያለ ተ.እ.ታ ናቸው — ሲከፈል ተ.እ.ታ ይጨመራል", "Example: Macchiato 150 → with VAT added the customer pays 172.50.": "ምሳሌ፦ ማኪያቶ 150 → ተ.እ.ታ ሲጨመር ደንበኛው 172.50 ይከፍላል።",
   "Expense": "ወጪ", "Category": "ዓይነት", "Description": "መግለጫ", "Price": "ዋጋ", "Active": "ንቁ", "Role": "ሚና",
 };
 let lang = localStorage.getItem("zb.lang") || "en";
@@ -3509,7 +3514,7 @@ function avatar(person, token, size = 28) {
   return el;
 }
 /** "Waiter · Abebe Kebede" with the photo — for the top bar. */
-const APP_VERSION = "1.32";
+const APP_VERSION = "1.33";
 
 /** True when the app is shown at phone size (measured on the app's own box, so the demo's phone frame counts too). */
 const phoneSize = (el) => ((el?.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1000)) < 640);
@@ -6017,8 +6022,8 @@ function splitByItems(o) {
   modal("🧾 " + t("Split by items"), (close) => {
     const wrap = h("div", {});
     const draw = () => {
-      const moved = items.reduce((a, i) => a + i.move * Number(i.price), 0);
-      const left = items.reduce((a, i) => a + (Number(i.qty) - i.move) * Number(i.price), 0);
+      const moved = withVat(items.reduce((a, i) => a + i.move * Number(i.price), 0));
+      const left = withVat(items.reduce((a, i) => a + (Number(i.qty) - i.move) * Number(i.price), 0));
       const step = (i, d) => { i.move = Math.min(Number(i.qty), Math.max(0, i.move + d)); draw(); };
       wrap.replaceChildren(
         h("p", { class: "muted", style: "margin-top:0" }, t("Tap + for what goes on the new bill.")),
@@ -6407,7 +6412,14 @@ async function showFloor() {
 // ------------------------------------------------------------------ order
 const linePrice = (l) => (l.reward ? 0 : l.price);   // a loyalty reward is free
 const subtotal = () => order.lines.reduce((s, l) => s + linePrice(l) * l.qty, 0);
-const total = () => Math.max(0, Math.round((subtotal() - Number(order.discount || 0)) * 100) / 100);
+// VAT: inside the menu prices (default), or added on top when the business set "prices are before VAT".
+const vatOnTop = () => catalog?.business?.tax_regime === "vat" && catalog?.business?.prices_include_tax === false;
+const vatRate = () => Number(catalog?.business?.tax_rate ?? 15);
+const r2 = (n) => Math.round(n * 100) / 100;
+const vatFor = (net) => (vatOnTop() ? r2(net * vatRate() / 100) : 0);          // same rounding as the server
+const withVat = (net) => r2(net + vatFor(net));
+const net = () => Math.max(0, r2(subtotal() - Number(order.discount || 0)));
+const total = () => withVat(net());                                             // what the order costs
 const paid = () => order.payments.reduce((s, p) => s + Number(p.amount || 0), 0);
 // Tips (owner turns them on/off and sets the quick amounts): paid with the bill, never sales income.
 const tipsOn = () => catalog?.business?.tips_enabled !== false;
@@ -6562,7 +6574,11 @@ function taxIdLine(b) {
 }
 function receiptView(r) {
   const b = catalog.business ?? {};
-  const vat = b.tax_regime === "vat" && b.prices_include_tax ? Math.round(r.total * Number(b.tax_rate) / (100 + Number(b.tax_rate)) * 100) / 100 : 0;
+  const rate = Number(b.tax_rate);
+  const onTop = b.tax_regime === "vat" && b.prices_include_tax === false;
+  // r.total is what the customer pays; VAT is inside it, or was added on top of the menu prices
+  const vat = b.tax_regime !== "vat" ? 0 : onTop ? Math.round((r.total - r.total / (1 + rate / 100)) * 100) / 100
+    : Math.round(r.total * rate / (100 + rate) * 100) / 100;
   return h("div", { class: "receipt" + (Number(catalog?.business?.receipt_width) === 58 ? " r58" : ""), id: "receipt" },
     brand.logo ? h("img", { src: brand.logo, alt: b.name ?? "", class: "receipt-logo" }) : h("div", { class: "c b" }, b.name ?? ""), b.name_am ? h("div", { class: "c" }, b.name_am) : "",
     (getLang() === "am" && b.address_am) || b.address ? h("div", { class: "c s" }, (getLang() === "am" && b.address_am) || b.address) : "",
@@ -6578,8 +6594,10 @@ function receiptView(r) {
       h("span", {}, l.reward ? t("Free") : birr(l.qty * l.price)))),
     Number(r.discount) ? h("div", { class: "rl" }, h("span", {}, t("Discount")), h("span", {}, "−" + birr(r.discount))) : "",
     h("hr"),
+    onTop && vat ? h("div", { class: "rl" }, h("span", {}, t("Subtotal")), h("span", {}, birr(Math.round((r.total - vat) * 100) / 100))) : "",
+    onTop && vat ? h("div", { class: "rl" }, h("span", {}, `${t("VAT")} ${rate}%`), h("span", {}, birr(vat))) : "",
     h("div", { class: "rl b" }, h("span", {}, t("Total")), h("span", {}, birr(r.total))),
-    vat ? h("div", { class: "rl s" }, h("span", {}, `Incl. VAT ${Number(b.tax_rate)}%`), h("span", {}, birr(vat))) : "",
+    !onTop && vat ? h("div", { class: "rl s" }, h("span", {}, `Incl. VAT ${rate}%`), h("span", {}, birr(vat))) : "",
     Number(r.tip) ? h("div", { class: "rl" }, h("span", {}, t("Tip — thank you!")), h("span", {}, birr(r.tip))) : "",
     Number(r.split) > 1 ? h("div", { class: "rl s" }, h("span", {}, `${t("Split equally")} ÷ ${r.split}`), h("span", {}, "")) : "",
     Number(r.tip) ? h("div", { class: "rl b" }, h("span", {}, t("Paid")), h("span", {}, birr(Number(r.total) + Number(r.tip)))) : "",
@@ -6610,7 +6628,14 @@ function receiptText(r) {
     (getLang() === "am" && b.address_am) || b.address || "", b.phone ? `${t("Tel")} ${fmtPhone(b.phone)}` : "", taxIdLine(b),
     "", `${r.order_no} · ${dualDate(r.at)} ${timeAddis(r.at)}`,
     ...r.lines.map((l) => `${l.qty} × ${pick(l)}${optionText(l) ? ` (${optionText(l)})` : ""}  ${l.reward ? t("Free") : birr(l.qty * l.price)}`),
-    Number(r.discount) ? `${t("Discount")}  −${birr(r.discount)}` : "", `${t("Total")}: ${birr(r.total)}`,
+    Number(r.discount) ? `${t("Discount")}  −${birr(r.discount)}` : "",
+    ...(() => { // VAT line, the same as on the printed receipt
+      const rate = Number(b.tax_rate), onTop = b.tax_regime === "vat" && b.prices_include_tax === false;
+      if (b.tax_regime !== "vat") return [];
+      const vat = onTop ? Math.round((r.total - r.total / (1 + rate / 100)) * 100) / 100 : Math.round(r.total * rate / (100 + rate) * 100) / 100;
+      return onTop ? [`${t("Subtotal")}: ${birr(Math.round((r.total - vat) * 100) / 100)}`, `${t("VAT")} ${rate}%: ${birr(vat)}`] : [];
+    })(),
+    `${t("Total")}: ${birr(r.total)}`,
     Number(r.tip) ? `${t("Tip — thank you!")}: ${birr(r.tip)} · ${t("Paid")}: ${birr(Number(r.total) + Number(r.tip))}` : "",
     ...r.payments.map((p) => `${p.name}${p.reference ? ` (${p.reference})` : ""}: ${birr(p.amount)}`),
     r.loyalty ? `⭐ ${t("Loyalty")}: ${r.loyalty.stamps}/${r.loyalty.every}` : "",
@@ -6806,12 +6831,14 @@ function render() {
           order.loyalty ? `⭐ ${order.loyalty.name ?? order.loyalty.phone} · ${order.loyalty.stamps}/${order.loyalty.every}` : "⭐ " + t("Loyalty")),
         order.loyalty?.ready > 0 && !order.lines.some((l) => l.reward)
           ? h("button", { class: "btn gold small", onclick: useReward }, "🎁 " + t("Use free item")) : "") : "",
+      vatOnTop() && order.lines.length ? h("div", { class: "rrow vat-lines" }, h("span", {}, t("Subtotal")), h("span", { class: "num" }, birr(net()))) : "",
+      vatOnTop() && order.lines.length ? h("div", { class: "rrow vat-lines" }, h("span", {}, `${t("VAT")} ${vatRate()}%`), h("span", { class: "num", "data-vat": vatFor(net()) }, birr(vatFor(net())))) : "",
       h("div", { class: "total" }, h("span", {}, t("Total")), h("span", { class: "num" }, birr(total()))),
       !addingTo && !onlyMaker() && tipsOn() && order.lines.length ? tipChips(tip(), setTip) : "",
       tip() > 0 && !addingTo ? h("div", { class: "rrow to-pay" }, h("span", {}, t("To pay (with tip)")), h("strong", { class: "num" }, birr(due()))) : "",
       !addingTo && order.lines.length && collectsForAll() ? h("button", { class: "btn ghost small discount-btn", onclick: discountDialog },
         "％ " + (Number(order.discount) ? t("Change discount") : t("Discount"))) : "",
-      h("div", { class: "muted", style: "font-size:.75rem;margin-top:-.4rem" }, t("VAT included")),
+      h("div", { class: "muted", style: "font-size:.75rem;margin-top:-.4rem" }, vatOnTop() ? `${t("VAT")} ${vatRate()}% ${t("added")}` : t("VAT included")),
       h("button", { class: "btn", style: "padding:.85rem;font-size:1.02rem", disabled: !order.lines.length, onclick: sendOrder },
         addingTo ? `${t("Send")} → ${addingTo.label}` : `${t("Send to barista / kitchen")}`,
         order.lines.length ? h("span", { class: "send-route" }, routeSummary(order.lines)) : ""),
@@ -8008,7 +8035,13 @@ const SETTINGS = {
     const rate = h("input", { inputmode: "decimal", value: b.tax_rate ?? 15 });
     const rateRow = field(t("Tax rate (%)"), rate, "VAT is 15%. For turnover tax, ask your accountant (often 2% for goods, higher for some services).");
     const vatRow = field(t("VAT registration number"), vatNo);
-    const sync = () => { rateRow.style.display = regime.value === "none" ? "none" : ""; vatRow.style.display = regime.value === "vat" ? "" : "none"; };
+    // menu prices with VAT inside, or before VAT (VAT added on top when the customer pays)
+    const incl = select([["true", "Menu prices include VAT"], ["false", "Menu prices are before VAT — add VAT when paying"]],
+      String(b.prices_include_tax !== false));
+    incl.dataset.f = "prices_include_tax";
+    const inclRow = field(t("VAT on the menu prices"), incl, "Example: Macchiato 150 → with VAT added the customer pays 172.50.");
+    const sync = () => { rateRow.style.display = regime.value === "none" ? "none" : ""; vatRow.style.display = regime.value === "vat" ? "" : "none";
+      inclRow.style.display = regime.value === "vat" ? "" : "none"; };
     regime.addEventListener("change", () => { rate.value = regime.value === "vat" ? 15 : regime.value === "tot" ? 2 : 0; sync(); });
     sync();
     const due = licenseDue(b.license_renewed_for);
@@ -8017,7 +8050,7 @@ const SETTINGS = {
       try {
         await api.call("/api/business", { name: name.value, name_am: nameAm.value, owner_legal_name: owner.value, phone: phone.value,
           address: address.value, address_am: addressAm.value, tin: tin.value, vat_reg_no: vatNo.value,
-          tax_regime: regime.value, tax_rate: Number(rate.value || 0), license_no: licenseNo.value, registration_no: regNo.value,
+          prices_include_tax: incl.value === "true", tax_regime: regime.value, tax_rate: Number(rate.value || 0), license_no: licenseNo.value, registration_no: regNo.value,
           license_renewed_for: renewed.value, receipt_header: header.value, receipt_footer: footer.value, receipt_footer_am: footerAm.value });
         await loadBrand(api); me = await api.call("/api/me"); await render(); toast(t("Saved ✓"));
       } catch (err) { toast(explain(err), "err"); }
@@ -8027,7 +8060,7 @@ const SETTINGS = {
       h("div", { class: "row" }, field(t("Owner (as on the license)"), owner), field(t("Phone"), phone)),
       field(t("Address (English)"), address), field(t("Address (Amharic)"), addressAm),
       h("h3", {}, t("Tax")),
-      h("div", { class: "row" }, field("TIN", tin), field(t("Tax"), regime)), h("div", { class: "row" }, rateRow, vatRow),
+      h("div", { class: "row" }, field("TIN", tin), field(t("Tax"), regime)), h("div", { class: "row" }, rateRow, vatRow), inclRow,
       h("div", { class: "muted", style: "font-size:.85rem" },
         "Menu prices include the tax. The tax part is kept aside in the books, so profit is shown without it. " +
         "A change applies to sales from now on. Confirm your tax status with your accountant."),
