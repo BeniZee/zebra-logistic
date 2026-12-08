@@ -1043,7 +1043,7 @@ const DEMO = (() => {
   const products = [
     ["c-hot", "Espresso", "ኤስፕሬሶ", 70, {"beans": 18}, null, 1, true],
     ["c-hot", "Americano", "አሜሪካኖ", 70, {"beans": 18}, null, 2, true],
-    ["c-hot", "Macchiato", "ማኪያቶ", 90, {"beans": 18, "milk": 150, "sugar": 8}, null, 3, true],
+    ["c-hot", "Macchiato", "ማኪያቶ", 150, {"beans": 18, "milk": 150, "sugar": 8}, null, 3, true],
     ["c-hot", "Cappuccino", "ካፑቺኖ", 150, {"beans": 18, "milk": 180}, null, 4, true],
     ["c-hot", "Café Latte", "ላቴ", 150, {"beans": 18, "milk": 220}, null, 5, true],
     ["c-hot", "Fasting Macchiato", "የጾም ማኪያቶ", 110, {"beans": 18, "sugar": 8}, null, 6, true],
@@ -1468,7 +1468,7 @@ const DEMO = (() => {
     for (const pay of pays) if (!(acct(pay[0]).kind === "cash" && waiterOnly(waiter))) acct(pay[0]).balance -= pay[1]; // opening balances already include morning sales
     return o;
   };
-  seedOrder("P2-0001", "2", W1, [["Macchiato", 4], ["Croissant Plain", 2]], [["fa-cash", 760]], { minsAgo: 240 });
+  seedOrder("P2-0001", "2", W1, [["Macchiato", 4], ["Croissant Plain", 2]], [["fa-cash", 1000]], { minsAgo: 240 });
   seedOrder("P2-0002", "7", W2, [["Foul", 2], ["Espresso", 2]], [["fa-tele", 640, "TB-ABC123", true]], { minsAgo: 200, tip: 30 });
   seedOrder("P2-0003", null, W1, [["Avocado Juice", 2], ["Pancake", 1]], [["fa-cash", 900]], { minsAgo: 170 });
   seedOrder("P2-0004", "3", W2, [["Chicken Wrap", 1], ["Ginger Tea", 2]], [["fa-cbe", 540, "CBE-55102", true]], { minsAgo: 130, tip: 20 });
