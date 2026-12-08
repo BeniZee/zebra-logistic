@@ -1589,14 +1589,14 @@ const DEMO = (() => {
         return out(L(`${r.length} waiting for your approval:`, `${r.length} ፈቃድዎን ይጠብቃሉ፦`) + "\n" + r.slice(0, 8).map((x) => `• ${x.description} — ${B(x.amount)}`).join("\n") + "\n" + L("Open Approvals in the app to decide.", "ለመወሰን በአፑ ውስጥ ፈቃዶችን ይክፈቱ።")); }
       case "staff": { const r = employees.filter((e) => attendance[e.id]).map((e) => ({ e, a: attendance[e.id] }));
         if (!r.length) return out(L("Nobody has clocked in today yet.", "ዛሬ እስካሁን ማንም አልገባም።"));
-        const tm = (d) => new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Addis_Ababa" });
+        const tm = (d) => new Date(d).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Addis_Ababa" });
         return out(L("Staff today:", "የዛሬ ሰራተኞች፦") + "\n" + r.sort((a, b) => b.a.on_shift - a.a.on_shift).map(({ e, a }) => `${a.on_shift ? "🟢" : "⚪"} ${e.full_name} (${e.position}) — ${L("in at", "የገባው")} ${tm(a.first_in)}${a.on_shift ? "" : L(" · left", " · ወጥቷል")}`).join("\n")); }
       case "waiters": { const by = new Map(); for (const o of os) { const x = by.get(o.waiter) ?? { s: 0, n: 0 }; x.s += due(o); x.n++; by.set(o.waiter, x); }
         if (!by.size) return out(L(`No sales by staff ${P}${yet}.`, `${P} ${yetAm}በሰራተኛ የተመዘገበ ሽያጭ የለም።`));
         return out(L(`Sales by staff ${P}:`, `${P} የሰራተኞች ሽያጭ፦`) + "\n" + [...by].sort((a, b) => b[1].s - a[1].s).map(([k, x], i) => `${i + 1}. ${k} — ${B(x.s)} (${x.n} ${L(x.n === 1 ? "order" : "orders", "ትዕዛዝ")})`).join("\n")); }
       case "busy": { const by = new Map(); for (const o of os) { const hr = new Date(Date.parse(o.closed_at) + 3 * 3600e3).getUTCHours(); const x = by.get(hr) ?? { n: 0, a: 0 }; x.n++; x.a += due(o); by.set(hr, x); }
         if (!by.size) return out(L(`No sales ${P}${yet}.`, `${P} ${yetAm}ሽያጭ የለም።`));
-        const hh = (h2) => `${String(h2).padStart(2, "0")}:00–${String((h2 + 1) % 24).padStart(2, "0")}:00`;
+        const c12 = (h2) => `${h2 % 12 || 12} ${h2 < 12 ? "AM" : "PM"}`, hh = (h2) => `${c12(h2)}–${c12((h2 + 1) % 24)}`;
         return out(L(`Busiest hours ${P}:`, `${P} የተጨናነቁ ሰዓቶች፦`) + "\n" + [...by].sort((a, b) => b[1].n - a[1].n).slice(0, 3).map(([h2, x]) => `• ${hh(h2)} — ${x.n} ${L(x.n === 1 ? "order" : "orders", "ትዕዛዞች")}, ${B(x.a)}`).join("\n")); }
       case "open": { const r = orders.filter((o) => o.status === "open");
         if (!r.length) return out(L("✅ No open bills right now.", "✅ አሁን ክፍት ሂሳብ የለም።"));
@@ -3751,10 +3751,15 @@ function ethiopianTime(when = new Date()) {
     : p.hh >= 18 ? (am ? "ማታ" : "evening") : (am ? "ሌሊት" : "night");
   return `${h12}:${String(p.mi).padStart(2, "0")} ${part}`;
 }
+/** 12-hour clock: 13:05 → "1:05 PM" (no 24-hour "military" times anywhere). */
+function clock12(hh, mi = 0) {
+  return `${hh % 12 || 12}:${String(mi).padStart(2, "0")} ${hh < 12 ? "AM" : "PM"}`;
+}
+/** Time of a moment in Addis, 12-hour ("2:58 PM"), or the Ethiopian clock if chosen. */
 function timeAddis(when) {
   if (getClock() === "eth") return ethiopianTime(when);
   const p = addisParts(when);
-  return `${String(p.hh).padStart(2, "0")}:${String(p.mi).padStart(2, "0")}`;
+  return clock12(p.hh, p.mi);
 }
 /** Small clock for the top bar: today's date and the time in Addis. Tap to choose the calendar and the clock. */
 function clockChip(onChange = () => {}) {
@@ -3769,7 +3774,7 @@ function clockChip(onChange = () => {}) {
     return h("div", {},
       h("div", { class: "clock-big" }, h("div", {}, formatEthiopian(new Date(), getLang())),
         h("div", { class: "muted" }, gregText(addisParts())), h("div", { class: "num", style: "font-size:1.4rem;font-weight:800;margin-top:.3rem" },
-          `${ethiopianTime(new Date())}  ·  ${String(addisParts().hh).padStart(2, "0")}:${String(addisParts().mi).padStart(2, "0")}`),
+          `${ethiopianTime(new Date())}  ·  ${clock12(addisParts().hh, addisParts().mi)}`),
         h("div", { class: "muted", style: "font-size:.8rem" }, t("Addis Ababa time"))),
       h("div", { class: "lbl", style: "margin-top:.8rem" }, t("Calendar")),
       h("div", { style: "display:flex;gap:.4rem;flex-wrap:wrap" },
@@ -4147,7 +4152,7 @@ async function teamView(api, day) {
     worked.length ? h("h2", {}, `On shift now: ${onShift.length}`) : "",
     worked.length ? h("div", { class: "card team" }, ...worked.map((a) => h("div", { class: "team-row" },
       h("div", {}, h("strong", {}, a.full_name), h("span", { class: "muted" }, ` · ${a.position}`),
-        h("div", { class: "sub" }, `${a.on_shift ? "🟢 working since" : "⚪ left · came at"} ${new Date(a.first_in).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Addis_Ababa" })}`)),
+        h("div", { class: "sub" }, `${a.on_shift ? "🟢 working since" : "⚪ left · came at"} ${timeAddis(a.first_in)}`)),
       h("div", { class: "team-amount num", style: "font-size:1rem" }, hm(Number(a.minutes)))))) : "",
     h("h2", {}, t("Waiters")),
     waiters.length ? h("div", { class: "card team" },
@@ -6289,7 +6294,7 @@ async function scanPhoto(b64, box, { amount, setRef } = {}, done = () => {}) {
   try { r = await request("/api/payments/scan", { data: b64, amount: amount?.() ?? 0 }, device.token); }
   catch { box.replaceChildren(h("div", { class: "scan-note" }, t("Could not read the photo now — the server will check it later."))); return done(null); }
   if (!r.engine) { box.replaceChildren(); return done(null); }
-  const when = r.txn_time ? new Date(r.txn_time).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Addis_Ababa" }) : "";
+  const when = r.txn_time ? new Date(r.txn_time).toLocaleString("en-US", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Addis_Ababa" }) : "";
   const MSG = {
     unreadable: t("Could not read the confirmation. Take a clearer photo (whole screen, no glare) or type the number."),
     amount_mismatch: `${t("Amount on the screen")}: ${(r.amounts ?? []).slice(0, 2).map(birr).join(" / ")} — ${t("bill")}: ${birr(amount?.() ?? 0)}`,
@@ -7951,7 +7956,7 @@ const SETTINGS = {
           ["Cashier discount limit", `${Number(st.cashier_discount_pct ?? 10)}% ${t("of the bill")}`],
           ["Receipt paper", `${st.receipt_width ?? 80} mm`],
           ["Auto-lock the till", Number(st.auto_lock_minutes) ? `${st.auto_lock_minutes} ${t("min without use")}` : t("off")],
-          ["Daily report", `${String(st.daily_report_hour ?? 21).padStart(2, "0")}:00 ${t("Addis time")}`],
+          ["Daily report", `${clock12(Number(st.daily_report_hour ?? 21))} ${t("Addis time")}`],
           ["Telegram alerts", st.telegram ? "✓ " + t("connected") : h("span", { style: "color:var(--red)" }, t("not connected"))],
           ["Approval limits", h("button", { class: "linklike", onclick: go("limits") }, `${(o.approvals ?? []).length} ${t("rules")} →`)]]))),
       card("👥 " + t("People & access"), t("Only people listed here can sign in. Turning someone off signs them out at once."), "+ " + t("Add person"), go("staffs"),
@@ -8580,7 +8585,7 @@ async function historyView() {
         " · Nothing can be deleted from this list — not even by the manager.")),
     feed.length ? h("div", { class: "card" }, ...feed.map((f) => h("div", { class: "list-item", style: f.important ? "border-left:4px solid var(--red,#b3261e);padding-left:.5rem" : "" },
       h("span", {}, (f.important ? "⚑ " : "") + f.summary,
-        h("div", { class: "sub" }, `${f.who}${f.device ? " · " + f.device : ""} · ${dualDate(f.at)} ${new Date(f.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Addis_Ababa" })}`)),
+        h("div", { class: "sub" }, `${f.who}${f.device ? " · " + f.device : ""} · ${dualDate(f.at)} ${timeAddis(f.at)}`)),
       h("span", { class: "tag" }, f.category === "sign-in" ? t("Sign-in") : t(HISTORY_CATS.find(([k]) => k === f.category)?.[1] ?? f.category)))))
       : h("div", { class: "card empty" }, t("No changes in this period.")),
   ];
@@ -8780,7 +8785,7 @@ function editTillRules(st) {
     const pct = h("input", { inputmode: "decimal", value: Number(st.cashier_discount_pct ?? 10) });
     const paper = select([["80", "80 mm"], ["58", "58 mm"]], String(st.receipt_width ?? 80));
     const lock = select([["0", t("Off")], ["2", "2 min"], ["5", "5 min"], ["10", "10 min"], ["30", "30 min"]], String(st.auto_lock_minutes ?? 5));
-    const hour = select([...Array(24).keys()].map((x) => [String(x), `${String(x).padStart(2, "0")}:00`]), String(st.daily_report_hour ?? 21));
+    const hour = select([...Array(24).keys()].map((x) => [String(x), clock12(x)]), String(st.daily_report_hour ?? 21));
     return h("form", { onsubmit: async (e) => {
       e.preventDefault();
       try {
