@@ -491,6 +491,7 @@ a.btn.ghost { border: 1px solid var(--line); }
 .photo-count { position: absolute; right: .45rem; bottom: .45rem; background: rgba(0,0,0,.65); color: #fff; font-size: .8rem; font-weight: 700;
   padding: .15rem .5rem; border-radius: 999px; cursor: pointer; }
 .plus-vat { font-size: .75em; font-weight: 600; opacity: .7; white-space: nowrap; }
+.short-cash { margin: .4rem 0; padding: .55rem .7rem; border-radius: 10px; background: #fde7e4; color: #9b2c1f; font-weight: 700; font-size: .9rem; }
 
 
   #app-pos .pos { display: grid; grid-template-columns: 1fr 360px; height: calc(100vh - 52px - 58px); }
@@ -832,7 +833,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me">👤 Staff phone</button>
     <button data-view="guest">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.34 · 90cde</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.34 · 9f6fb</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -908,7 +909,7 @@ const localStorage = (() => { const m = new Map(); return {
 const navigator = { onLine: true };
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "90cde8b24bab";
+const DEMO_BUILD = "9f6fba266813";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -3386,7 +3387,7 @@ const AM = {
   "Day colours": "የቀን ቀለሞች",
   "Night colours": "የሌሊት ቀለሞች",
   "Cashier": "ገንዘብ ተቀባይ",
-  "Chef": "ሼፍ", "Next order": "ቀጣዩ ትዕዛዝ", "open": "ክፍት", "More photos later: My tables → 📷 Payment photos → Add another photo.": "ተጨማሪ ፎቶዎች በኋላ፦ የኔ ጠረጴዛዎች → 📷 የክፍያ ፎቶዎች → ሌላ ፎቶ ጨምር።", "Reject": "አትቀበል", "Photo rejected — not kept": "ፎቶው ተሰርዟል — አልተቀመጠም", "Preparing the photo…": "ፎቶው እየተዘጋጀ ነው…", "Cleaned by the owner": "በባለቤቱ ተሰርዟል", "Clean the photo gallery": "የፎቶ ማህደሩን አጽዳ", "Clean gallery": "ማህደሩን አጽዳ", "Kept": "የተቀመጡ", "oldest": "የቆየው", "Choose": "ይምረጡ",
+  "Chef": "ሼፍ", "Camera": "ካሜራ", "Gallery": "ከፎቶዎች", "Short by": "የጎደለው", "received": "የተቀበሉት", "to pay": "የሚከፈል", "Take the full amount, or use ✂ Split to pay the rest another way.": "ሙሉውን ይቀበሉ፣ ወይም ቀሪውን በሌላ መንገድ ለማስከፈል ✂ ክፈል ይጠቀሙ።", "Next order": "ቀጣዩ ትዕዛዝ", "open": "ክፍት", "More photos later: My tables → 📷 Payment photos → Add another photo.": "ተጨማሪ ፎቶዎች በኋላ፦ የኔ ጠረጴዛዎች → 📷 የክፍያ ፎቶዎች → ሌላ ፎቶ ጨምር።", "Reject": "አትቀበል", "Photo rejected — not kept": "ፎቶው ተሰርዟል — አልተቀመጠም", "Preparing the photo…": "ፎቶው እየተዘጋጀ ነው…", "Cleaned by the owner": "በባለቤቱ ተሰርዟል", "Clean the photo gallery": "የፎቶ ማህደሩን አጽዳ", "Clean gallery": "ማህደሩን አጽዳ", "Kept": "የተቀመጡ", "oldest": "የቆየው", "Choose": "ይምረጡ",
   "Older than 1 year": "ከ1 ዓመት በላይ የቆዩ", "Older than 2 years": "ከ2 ዓመት በላይ የቆዩ", "Older than 3 years": "ከ3 ዓመት በላይ የቆዩ", "Older than 5 years": "ከ5 ዓመት በላይ የቆዩ",
   "Payment photos are never deleted by the app — they stay until you clean them. Keep them as long as your accountant needs them for tax.": "የክፍያ ፎቶዎች በመተግበሪያው አይሰረዙም — እርስዎ እስኪያጸዱ ድረስ ይቀመጣሉ። ለግብር ሂሳብ ሹሙ እስከሚፈልገው ጊዜ ያቆዩዋቸው።",
   "Clean photos taken": "የሚጸዱ ፎቶዎች", "Clean all payment photos taken before": "ከዚህ ቀን በፊት የተነሱ የክፍያ ፎቶዎች ሁሉ ይጽዱ", "This cannot be undone.": "ይህ መመለስ አይቻልም።",
@@ -3974,26 +3975,20 @@ function select(options, value, attrs = {}) {
 // ---------------------------------------------------------------- photos
 /** Shrink a camera photo to ≤1600px JPEG and return base64 (no data: prefix). */
 async function compressPhoto(file, max = 1600, quality = 0.8) {
-  // Fast path: the phone decodes the picture already shrunk (a 12-megapixel photo in a fraction of a second).
-  try {
-    if (typeof createImageBitmap === "function") {
-      const probe = await createImageBitmap(file);
-      const k = Math.min(1, max / Math.max(probe.width, probe.height));
-      const w = Math.round(probe.width * k), hh = Math.round(probe.height * k);
-      probe.close?.();
-      const bmp = k < 1 ? await createImageBitmap(file, { resizeWidth: w, resizeHeight: hh, resizeQuality: "medium" }) : await createImageBitmap(file);
-      const c = Object.assign(document.createElement("canvas"), { width: bmp.width, height: bmp.height });
-      c.getContext("2d").drawImage(bmp, 0, 0);
-      bmp.close?.();
-      return c.toDataURL("image/jpeg", quality).split(",")[1];
-    }
-  } catch { /* fall back below */ }
   const url = URL.createObjectURL(file);
   try {
+    // Only the size is read first (cheap); the picture is then decoded already shrunk — fast and light on
+    // memory even for 50-megapixel phone photos. Old browsers: decode once and shrink on a canvas.
     const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const k = Math.min(1, max / Math.max(img.width, img.height));
-    const c = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * k)), hh = Math.max(1, Math.round(img.naturalHeight * k));
+    let src = img;
+    if (k < 1 && typeof createImageBitmap === "function") {
+      try { src = await createImageBitmap(file, { resizeWidth: w, resizeHeight: hh, resizeQuality: "medium" }); } catch { src = img; }
+    }
+    const c = Object.assign(document.createElement("canvas"), { width: w, height: hh });
+    c.getContext("2d").drawImage(src, 0, 0, w, hh);
+    src.close?.();
     return c.toDataURL("image/jpeg", quality).split(",")[1];
   } finally { URL.revokeObjectURL(url); }
 }
@@ -6373,6 +6368,7 @@ function collectPayment(o) {
         close(); render(); sync(); return;
       }
       const a = account(acc);
+      if (a.kind === "cash") { const sc = shortCash(tendered.value, toPay()); if (sc) { change.replaceChildren(h("div", { class: "short-cash" }, "💵 " + sc)); return toast("💵 " + sc, "err"); } }
       if (a.kind !== "cash" && !ref.value.trim()) return toast(`${a.name}: ${t("Reference no.")}`, "err");
       if (a.kind !== "cash" && !photo) return toast(`${a.name}: ${t("Photo required")} 📷 — ${t("take it and tap ✓ Save photo")}`, "err");
       if (a.kind !== "cash" && scan?.blocking?.length) return toast(t("This confirmation was already used. Ask the customer for the new one, or call the manager."), "err");
@@ -6548,12 +6544,15 @@ function photoButton(current, onPhoto, opts = {}) {
       });
     } catch (e) { toast("Photo failed: " + explain(e), "err"); }
   };
-  // No forced camera: the phone shows its own menu (Camera / Photos / Files). Forcing the camera
-  // ("capture") is blocked by some phones and in-app browsers, and then nothing opens at all.
-  const cam = h("input", { type: "file", accept: "image/*", "data-photo": "camera", onchange: () => picked(cam) });
+  // Two ways, so one always works: 📷 Camera opens the camera straight away (capture); 🖼 Gallery picks a
+  // photo or screenshot already on the phone. (Newer Android photo pickers have no camera, and some
+  // in-app browsers block the direct camera — with both buttons the waiter is never stuck.)
+  const cam = h("input", { type: "file", accept: "image/*", capture: "environment", "data-photo": "camera", onchange: () => picked(cam) });
+  const gal = h("input", { type: "file", accept: "image/*", "data-photo": "gallery", onchange: () => picked(gal) });
   draw();
   return h("div", { class: "photo-btn" },
-    h("div", { class: "photo-actions" }, h("label", {}, "📷 ", labelText, cam), saveBtn, rejectBtn),
+    h("div", { class: "photo-actions" }, h("label", { class: "cam-label" }, "📷 ", labelText, cam),
+      h("label", { class: "alt gal-label" }, "🖼 ", t("Gallery"), gal), saveBtn, rejectBtn),
     preview, status, thumbs, result);
 }
 /** Ask the server to read the photo; show the result; fill in the reference. */
@@ -6608,13 +6607,15 @@ function proofPhotoEditor(p, img) {
       .then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b) el.src = URL.createObjectURL(b); }).catch(() => {});
     return el;
   };
-  const cam = h("input", { type: "file", accept: "image/*", "data-photo": "retake", onchange: async () => {
-    const f = cam.files?.[0]; cam.value = ""; if (!f) return;
+  const pick = async (inp) => {
+    const f = inp.files?.[0]; inp.value = ""; if (!f) return;
     const quick = URL.createObjectURL(f);
     wrap.replaceChildren(h("img", { class: "shot-img", src: quick }), h("div", { class: "photo-status", style: "padding:.4rem .6rem" }, h("span", { class: "tag" }, "⏳ " + t("Preparing the photo…"))));
     try { pending = await compressPhoto(f, 1400, 0.72); draw(); } catch (e) { toast("Photo failed: " + explain(e), "err"); draw(); }
     finally { URL.revokeObjectURL(quick); }
-  } });
+  };
+  const cam = h("input", { type: "file", accept: "image/*", capture: "environment", "data-photo": "retake", onchange: () => pick(cam) });
+  const gal = h("input", { type: "file", accept: "image/*", "data-photo": "retake-gallery", onchange: () => pick(gal) });
   const save = () => {
     queuePaymentPhoto(p.payment_id, pending, { acting_user_id: user.id }, false, true)();
     if (!p.proof_attachment_id) { img.src = "data:image/jpeg;base64," + pending; p.proof_attachment_id = "pending"; }
@@ -6629,7 +6630,8 @@ function proofPhotoEditor(p, img) {
     wrap.replaceChildren(shown,
       h("div", { class: "photo-btn", style: "padding:.4rem .6rem 0" },
         h("div", { class: "photo-actions" },
-          h("label", {}, "📷 ", t(pending ? "Take again" : saved.length ? "Add another photo" : "Take photo"), cam),
+          h("label", { class: "cam-label" }, "📷 ", t(pending ? "Take again" : saved.length ? "Add another photo" : "Take photo"), cam),
+          h("label", { class: "alt gal-label" }, "🖼 ", t("Gallery"), gal),
           pending ? h("button", { type: "button", class: "btn small photo-save", onclick: save }, "✓ " + t("Save photo")) : "",
           pending ? h("button", { type: "button", class: "btn small ghost photo-reject", onclick: () => {
             pending = null; draw(); toast("✕ " + t("Photo rejected — not kept")); } }, "✕ " + t("Reject")) : ""),
@@ -6809,6 +6811,14 @@ function nextOrderNo() {
   return `${device.device.short_code}-${day}-${String(n).padStart(4, "0")}`;
 }
 
+// Cash received must cover what this payment is for. Less is refused — take the full amount,
+// or ✂ Split so the rest is paid another way (or by another person).
+function shortCash(received, owed) {
+  const r = Number(received || 0), o = Math.round(Number(owed) * 100) / 100;
+  if (!String(received ?? "").trim() || r + 0.001 >= o) return null;
+  return `${t("Short by")} ${birr(o - r)} (${t("received")} ${birr(r)} · ${t("to pay")} ${birr(o)}). ${t("Take the full amount, or use ✂ Split to pay the rest another way.")}`;
+}
+
 function completeSale() {
   if (!order.lines.length) return;
   if (Math.abs(paid() - due()) > 0.001) return toast(`${t("Remaining")}: ${birr(due() - paid())}`, "err");
@@ -6816,6 +6826,8 @@ function completeSale() {
   const tipRow = tip() > 0 ? [...order.payments].reverse().find((p) => p.account_id !== CREDIT && Number(p.amount) >= tip()) : null;
   if (tip() > 0 && !tipRow) return toast(t("A tip cannot go on credit (ዱቤ) — take it in cash, bank or Telebirr"), "err");
   for (const p of order.payments) {
+    if (account(p.account_id)?.kind === "cash") { const s = shortCash(p.tendered, p.amount);
+      if (s) { const c = $(`#change-${order.payments.indexOf(p)}`); if (c) c.replaceChildren(h("div", { class: "short-cash" }, "💵 " + s)); return toast("💵 " + s, "err"); } }
     if (p.account_id === CREDIT) { if (!p.customer_id) return toast(t("Credit (ዱቤ)") + ": " + t("Customer"), "err"); continue; }
     if (Number(p.amount) <= 0 || account(p.account_id)?.kind === "cash") continue;
     if (!p.reference.trim()) return toast(`${account(p.account_id).name}: ${t("Reference no.")}`, "err");
