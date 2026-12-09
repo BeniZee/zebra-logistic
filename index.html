@@ -772,6 +772,7 @@ a.btn.ghost { border: 1px solid var(--line); }
 /* ---- demo shell ---- */
 .demo-bar { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; padding:.55rem .8rem; background:#2b1d18; color:#f3ece0; position:sticky; top:0; z-index:40; }
 .modal-bg { z-index:60; } /* pop-ups cover the demo button bar, so their close button is always tappable */
+.build-tag { font-size:.72rem; color:#b9a99c; margin-right:.4rem; }
 #reset-btn { background:transparent; color:#f3ece0; border:1px solid #6b5145; border-radius:999px; padding:.15rem .6rem; font-size:.78rem; margin-right:.3rem; cursor:pointer; }
 #demo-saved { display:none; position:fixed; left:50%; transform:translateX(-50%); bottom:1rem; z-index:90; background:#1f4d3a; color:#fff; padding:.5rem .9rem; border-radius:999px; font-size:.85rem; }
 #demo-saved.show { display:block; animation: demoFade 5s forwards; }
@@ -831,7 +832,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me">👤 Staff phone</button>
     <button data-view="guest">📲 Customer menu</button>
   </div>
-  <div class="net"><button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.34 · f7218</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -850,7 +851,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <p class="muted" style="font-size:.8rem">In this demo the other tabs are already logged in; tiles on the dashboard jump to them.</p></div>
 </div>
 <div id="view-pos" class="view">
-  <div class="hint">Logged in as <b>Tigist Haile</b>. Tap products → <b>Send to barista / kitchen</b>. Use <b>▦ Tables</b> to pick a table. Open <b>My tables</b> to see "Ready · Barista One", then <b>Collect payment</b>: Telebirr/bank needs a reference and a 📷 photo. Switch user to <b>Hiwot Tesfaye</b> (PIN 3333) to sell on <b>Credit (ዱቤ)</b>. Turn <b>Internet OFF</b> and sell again — the sale waits on the tablet, then syncs when you turn it back ON. For Telebirr/CBE type any reference number; reusing one is blocked.</div>
+  <div class="hint">Logged in as <b>Tigist Haile</b>. Tap products → <b>Send to barista / kitchen</b>. Use <b>▦ Tables</b> to pick a table. Then open <b>🍳 Kitchen</b> and tap Start → Ready; back here, <b>My tables</b> shows it is ready → <b>Collect payment</b>: Telebirr/bank needs a reference and a 📷 photo. Switch user to <b>Hiwot Tesfaye</b> (PIN 3333) to sell on <b>Credit (ዱቤ)</b>. Turn <b>Internet OFF</b> and sell again — the sale waits on the tablet, then syncs when you turn it back ON. For Telebirr/CBE type any reference number; reusing one is blocked.</div>
   <div id="app-pos"></div>
 </div>
 <div id="view-kitchen" class="view">
@@ -907,7 +908,7 @@ const localStorage = (() => { const m = new Map(); return {
 const navigator = { onLine: true };
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "ae696c5063e5";
+const DEMO_BUILD = "f7218e133eb5";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -1547,8 +1548,7 @@ const DEMO = (() => {
   seedOrder("P2-0004", "3", W2, [["Chicken Wrap", 1], ["Ginger Tea", 2]], [["fa-cbe", 621, "CBE-55102", true]], { minsAgo: 130, tip: 20 });
   seedOrder("P2-0005", "5", W1, [["Café Latte", 2], ["Chechebsa", 1]], [["fa-tele", 713, "TB-77120", false]], { minsAgo: 90 });
   seedOrder("P2-0006", "1", W2, [["Black Tea", 3], ["Scrambled Egg", 1]], [["fa-cash", 540.5]], { minsAgo: 60 });
-  seedOrder("P2-0007", "9", W1, [["Macchiato", 2], ["Scrambled Egg", 1]], [], { open: true, minsAgo: 8, prep: ["ready", "preparing"] });
-  seedOrder("P2-0008", "4", W2, [["Orange Juice", 1], ["Special Omelet", 2]], [], { open: true, minsAgo: 3, prep: "pending" });
+  // No open sample orders: the till, My tables and the kitchen start empty — only what you order shows there.
 
   function postExpense(x) {
     opex.push({ amount: x.amount, what: x.category });
@@ -2798,6 +2798,29 @@ const DEMO = (() => {
   };
 })();
 
+// Always the newest demo: phones keep old copies of a page. If the site has a newer build, switch to it.
+(async () => {
+  try {
+    if (!/^https?:$/.test(location.protocol)) return;
+    // XMLHttpRequest, not fetch: in the demo fetch goes to the pretend server
+    const text = await new Promise((res) => {
+      const x = new XMLHttpRequest();
+      x.open("GET", location.pathname + "?check=" + Date.now());
+      x.setRequestHeader("Cache-Control", "no-cache");
+      x.onload = () => res(x.status === 200 ? x.responseText : "");
+      x.onerror = () => res("");
+      x.send();
+    });
+    const m = /const DEMO_BUILD = "([0-9a-f]+)"/.exec(text);
+    if (m && m[1] !== DEMO_BUILD) {
+      const note = document.createElement("div");
+      note.textContent = "Updating to the newest demo…";
+      note.style.cssText = "position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:999;background:#1f4d3a;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font:600 15px system-ui";
+      document.body.append(note);
+      setTimeout(() => location.replace(location.pathname + "?v=" + m[1]), 600);
+    }
+  } catch {}
+})();
 DEMO_READY = (async () => {
   await JOURNAL.ready;
   const list = await JOURNAL.all();
