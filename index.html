@@ -535,6 +535,8 @@ a.btn.ghost { border: 1px solid var(--line); }
   .lines { flex: 1 0 auto; min-height: 9.5rem; max-height: 45vh; overflow: auto; padding: .4rem 1rem; }
   .route-tag { display: inline-block; font-size: .7rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px; vertical-align: middle;
     background: var(--field); color: var(--muted); white-space: nowrap; }
+  button.route-tag.edit { border: 1px dashed currentColor; cursor: pointer; min-height: 0; line-height: 1.5; }
+  button.route-tag.changed { outline: 2px solid var(--accent-line, #c9a227); }
   .route-tag.kitchen { background: #fde8d4; color: #8a4a12; }
   .route-tag.barista { background: #e6dccf; color: #5b3a26; }
   .send-route { display: block; font-size: .8rem; font-weight: 600; opacity: .9; margin-top: .15rem; }
@@ -617,6 +619,18 @@ a.btn.ghost { border: 1px solid var(--line); }
   .clickable:hover { background: var(--green-soft); }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: grid; place-items: center; z-index: 20; padding: 1rem; }
   .modal .card { max-width: 640px; width: 100%; max-height: 85vh; overflow: auto; }
+  /* Computer: sidebar on the left */
+  #app.with-side { padding-left: 220px; }
+  #app.with-side main { padding-bottom: 2rem; }
+  .nav.nav-side { top: 0; right: auto; width: 220px; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+    border-top: none; border-right: 1px solid var(--line); padding: .8rem .6rem; gap: .15rem; }
+  .nav.nav-side::before { content: "Zebra Business"; font-weight: 800; color: var(--green); padding: .3rem .6rem 1rem; font-size: 1rem; }
+  .nav.nav-icons.nav-side button { flex: 0 0 auto; flex-direction: row; justify-content: flex-start; gap: .7rem; width: 100%;
+    min-width: 0; padding: .55rem .6rem; border-radius: 10px; color: var(--ink, #222); }
+  .nav.nav-icons.nav-side .nav-text { font-size: .92rem; }
+  .nav.nav-icons.nav-side button:hover { background: var(--green-soft); }
+  .nav.nav-icons.nav-side button.active { background: var(--green-soft); color: var(--green); }
+  .nav.nav-side .badge { position: static; margin-left: auto; }
   @media (max-width: 720px) { .two { grid-template-columns: 1fr; } .hide-sm { display: none; } }
 
 
@@ -3255,7 +3269,7 @@ const AM = {
   "Day colours": "የቀን ቀለሞች",
   "Night colours": "የሌሊት ቀለሞች",
   "Cashier": "ገንዘብ ተቀባይ",
-  "Chef": "ሼፍ",
+  "Chef": "ሼፍ", "Tap to change who makes it": "ማን እንደሚያዘጋጀው ለመቀየር ይንኩ",
   "Cleaner": "ጽዳት",
   "Security": "ጥበቃ",
   "Manager": "ሥራ አስኪያጅ",
@@ -3518,7 +3532,7 @@ function avatar(person, token, size = 28) {
   return el;
 }
 /** "Waiter · Abebe Kebede" with the photo — for the top bar. */
-const APP_VERSION = "1.33";
+const APP_VERSION = "1.34";
 
 /** True when the app is shown at phone size (measured on the app's own box, so the demo's phone frame counts too). */
 const phoneSize = (el) => ((el?.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1000)) < 640);
@@ -5963,13 +5977,21 @@ function showTables() {
 // soft drinks & water → nobody makes it, the waiter takes it from the fridge.
 const ROUTE = { kitchen: ["🍳", "Chef"], barista: ["☕", "Barista"], none: ["🥤", "Waiter brings"] };
 function stationOf(l) {
+  if (l.station) return l.station; // changed at the till for this order only
   const p = (catalog?.products ?? []).find((x) => x.id === l.product_id);
   return (catalog?.categories ?? []).find((c) => c.id === p?.category_id)?.station ?? "none";
 }
-function routeTag(l) {
+function routeTag(l, editable = false) {
   const st = stationOf(l), [icon, who] = ROUTE[st] ?? ROUTE.none;
-  return h("span", { class: "route-tag " + st, "data-station": st }, `${icon} ${t(who)}`);
+  if (!editable) return h("span", { class: "route-tag " + st, "data-station": st }, `${icon} ${t(who)}`);
+  // Tap to send this one item somewhere else: Chef → Barista → Waiter brings → Chef …
+  const next = { kitchen: "barista", barista: "none", none: "kitchen" }[st];
+  return h("button", { class: "route-tag edit " + st + (l.station ? " changed" : ""), "data-station": st,
+    title: t("Tap to change who makes it"),
+    onclick: () => { l.station = next; toast(`${pick(l)} → ${ROUTE[next][0]} ${t(ROUTE[next][1])}`); render(); } },
+    `${icon} ${t(who)} ⇄`);
 }
+const stationField = (l) => (l.station ? { station: l.station } : {});
 function routeSummary(lines, withNames = false) {
   return ["kitchen", "barista", "none"].map((st) => {
     const ls = lines.filter((l) => stationOf(l) === st);
@@ -5984,7 +6006,7 @@ function sendOrder() {
   const meta = { acting_user_id: user.id };
   if (addingTo) {
     outbox.enqueue("order.add_items", { order_id: addingTo.id,
-      items: order.lines.map((l) => ({ id: l.id, product_id: l.product_id, qty: l.qty, options: l.options ?? [] })) }, meta);
+      items: order.lines.map((l) => ({ id: l.id, product_id: l.product_id, qty: l.qty, options: l.options ?? [], ...stationField(l) })) }, meta);
     const target = allMyOrders().find((o) => o.id === addingTo.id);
     if (target) { target.items = [...(target.items ?? []), ...order.lines.map((l) => ({ ...l, status: "pending" }))]; target.total = Number(target.total) + total(); }
     toast(`${t("Sent")} → ${addingTo.label} — ${routeSummary(order.lines, true)}`, 6000);
@@ -5994,12 +6016,12 @@ function sendOrder() {
     outbox.enqueue("order.create", {
       id: order.id, branch_id: device.device.branch_id ?? device.branches?.[0]?.id, order_no: orderNo, order_type: order.type,
       table_label: order.table || null, client_created_at: new Date().toISOString(),
-      items: order.lines.map((l) => ({ id: l.id, product_id: l.product_id, qty: l.qty, options: l.options ?? [], loyalty_reward: !!l.reward })),
+      items: order.lines.map((l) => ({ id: l.id, product_id: l.product_id, qty: l.qty, options: l.options ?? [], loyalty_reward: !!l.reward, ...stationField(l) })),
       loyalty_phone: order.loyalty?.phone ?? null,
     }, meta);
     const local = load(localOpenKey(), []);
     local.push({ id: order.id, order_no: orderNo, table_label: order.table || null, order_type: order.type, total: total(), local: true,
-      items: order.lines.map((l) => ({ id: l.id, product_id: l.product_id, name: l.name, name_am: l.name_am, qty: l.qty, price: l.price, note: optionText(l) || null, status: "pending" })) });
+      items: order.lines.map((l) => ({ id: l.id, product_id: l.product_id, name: l.name, name_am: l.name_am, qty: l.qty, price: l.price, note: optionText(l) || null, status: "pending", station: stationOf(l) })) });
     save(localOpenKey(), local);
     toast(`${onlyMaker() ? t("Sent — the cashier collects the payment") : t("Sent to barista / kitchen")} · ${orderNo} — ${routeSummary(order.lines, true)}`, 6000);
   }
@@ -6543,7 +6565,7 @@ function completeSale() {
   outbox.enqueue("order.create", {
     id: order.id, branch_id: branchId, order_no: orderNo, order_type: order.type,
     table_label: order.table || null, client_created_at: new Date().toISOString(),
-    items: order.lines.map((l) => ({ id: l.id, product_id: l.product_id, qty: l.qty, options: l.options ?? [], loyalty_reward: !!l.reward })),
+    items: order.lines.map((l) => ({ id: l.id, product_id: l.product_id, qty: l.qty, options: l.options ?? [], loyalty_reward: !!l.reward, ...stationField(l) })),
     loyalty_phone: order.loyalty?.phone ?? null,
   }, meta);
   const payments = order.payments.filter((p) => Number(p.amount) > 0);
@@ -6817,7 +6839,7 @@ function render() {
         (catalog.tables ?? []).length ? h("button", { class: "btn ghost small", style: "white-space:nowrap", onclick: showFloor }, "▦ " + t("Choose table")) : "") : ""),
     h("div", { class: "lines" },
       order.lines.length ? order.lines.map((l) => h("div", { class: "line" },
-        h("div", {}, pick(l), " ", routeTag(l), optionText(l) ? h("div", { class: "line-opts" }, optionText(l)) : "",
+        h("div", {}, pick(l), " ", routeTag(l, true), optionText(l) ? h("div", { class: "line-opts" }, optionText(l)) : "",
           h("div", { class: "muted num", style: "font-size:.8rem" }, l.reward ? "🎁 " + t("Free — loyalty") : birr(l.price))),
         h("div", { class: "num", style: "text-align:right;font-weight:600" }, l.reward ? t("Free") : birr(l.price * l.qty)),
         h("div", { class: "qty" },
@@ -7716,12 +7738,15 @@ async function render() {
   const main = h("main", {}, h("div", { class: "empty" }, "…"));
   // On a phone only 6 buttons fit: the rest go under "More", and Settings is always visible.
   const narrow = (root.clientWidth || window.innerWidth) < 720;
+  // On a computer (wide screen) the tabs sit in a sidebar on the left instead of along the bottom.
+  const side = (root.clientWidth || window.innerWidth) >= 1000;
+  root.classList.toggle("with-side", side);
   const badgeOf = (k) => (k === "approvals" ? pendingCount : k === "alerts" ? unread : k === "stock" ? restockCount : 0) || 0;
   const tabBtn = ([k, label, ic]) => h("button", { class: tab === k ? "active" : "", "data-tab": k, onclick: () => { tab = k; render(); } },
     icon(ic), h("span", { class: "nav-text" }, t(label)), badgeOf(k) ? h("span", { class: "badge" }, badgeOf(k)) : "");
   const more = TABS.filter(([k]) => !MAIN_TABS.includes(k));
   const moreCount = more.reduce((a, [k]) => a + badgeOf(k), 0);
-  const nav = h("nav", { class: "nav nav-icons" + (narrow ? " nav-fit" : "") }, ...(narrow
+  const nav = h("nav", { class: "nav nav-icons" + (narrow ? " nav-fit" : "") + (side ? " nav-side" : "") }, ...(narrow
     ? [...TABS.filter(([k]) => MAIN_TABS.includes(k) && k !== "settings").map(tabBtn),
        h("button", { class: more.some(([k]) => k === tab) ? "active" : "", "data-tab": "more", "aria-haspopup": "dialog",
          onclick: () => modal(t("More"), (close) => h("div", { class: "more-grid" }, ...more.map(([k, label, ic]) =>
