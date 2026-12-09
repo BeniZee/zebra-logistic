@@ -832,7 +832,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me">👤 Staff phone</button>
     <button data-view="guest">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.34 · f7218</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.34 · 90cde</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -908,7 +908,7 @@ const localStorage = (() => { const m = new Map(); return {
 const navigator = { onLine: true };
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "f7218e133eb5";
+const DEMO_BUILD = "90cde8b24bab";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -3386,7 +3386,7 @@ const AM = {
   "Day colours": "የቀን ቀለሞች",
   "Night colours": "የሌሊት ቀለሞች",
   "Cashier": "ገንዘብ ተቀባይ",
-  "Chef": "ሼፍ", "Reject": "አትቀበል", "Photo rejected — not kept": "ፎቶው ተሰርዟል — አልተቀመጠም", "Preparing the photo…": "ፎቶው እየተዘጋጀ ነው…", "Cleaned by the owner": "በባለቤቱ ተሰርዟል", "Clean the photo gallery": "የፎቶ ማህደሩን አጽዳ", "Clean gallery": "ማህደሩን አጽዳ", "Kept": "የተቀመጡ", "oldest": "የቆየው", "Choose": "ይምረጡ",
+  "Chef": "ሼፍ", "Next order": "ቀጣዩ ትዕዛዝ", "open": "ክፍት", "More photos later: My tables → 📷 Payment photos → Add another photo.": "ተጨማሪ ፎቶዎች በኋላ፦ የኔ ጠረጴዛዎች → 📷 የክፍያ ፎቶዎች → ሌላ ፎቶ ጨምር።", "Reject": "አትቀበል", "Photo rejected — not kept": "ፎቶው ተሰርዟል — አልተቀመጠም", "Preparing the photo…": "ፎቶው እየተዘጋጀ ነው…", "Cleaned by the owner": "በባለቤቱ ተሰርዟል", "Clean the photo gallery": "የፎቶ ማህደሩን አጽዳ", "Clean gallery": "ማህደሩን አጽዳ", "Kept": "የተቀመጡ", "oldest": "የቆየው", "Choose": "ይምረጡ",
   "Older than 1 year": "ከ1 ዓመት በላይ የቆዩ", "Older than 2 years": "ከ2 ዓመት በላይ የቆዩ", "Older than 3 years": "ከ3 ዓመት በላይ የቆዩ", "Older than 5 years": "ከ5 ዓመት በላይ የቆዩ",
   "Payment photos are never deleted by the app — they stay until you clean them. Keep them as long as your accountant needs them for tax.": "የክፍያ ፎቶዎች በመተግበሪያው አይሰረዙም — እርስዎ እስኪያጸዱ ድረስ ይቀመጣሉ። ለግብር ሂሳብ ሹሙ እስከሚፈልገው ጊዜ ያቆዩዋቸው።",
   "Clean photos taken": "የሚጸዱ ፎቶዎች", "Clean all payment photos taken before": "ከዚህ ቀን በፊት የተነሱ የክፍያ ፎቶዎች ሁሉ ይጽዱ", "This cannot be undone.": "ይህ መመለስ አይቻልም።",
@@ -6961,10 +6961,13 @@ function showReceipt(r) {
     receiptView(r),
     r.photos ? h("div", { class: "photo-saved", "data-photos": r.photos }, "📷 ",
       t("Payment photo saved. The owner and manager find it in Photos (owner app) / Payment photos (manager app)."),
-      h("div", { style: "font-weight:400;margin-top:.2rem" }, t("Wrong photo? My tables → 📷 Payment photos → Take again (until the owner checks it)."))) : "",
+      h("div", { style: "font-weight:400;margin-top:.2rem" }, t("More photos later: My tables → 📷 Payment photos → Add another photo."))) : "",
     h("label", { class: "chk", style: "margin:.5rem 0" }, h("input", { type: "checkbox", checked: autoPrint(),
       onchange: (e) => localStorage.setItem("zb.pos.autoprint", e.target.checked ? "1" : "0") }), " " + t("Print the receipt automatically after each sale (this tablet)")),
     h("div", { class: "row-end", style: "flex-wrap:wrap" },
+      // more orders still open: one tap to the next one (collect, photo, next …)
+      (() => { const left = allMyOrders().filter((o) => o.order_no !== r.order_no).length;
+        return left ? h("button", { class: "btn next-order", "data-left": left, onclick: () => { close(); showTables(); } }, `➡ ${t("Next order")} (${left} ${t("open")})`) : ""; })(),
       h("button", { class: "btn ghost", onclick: () => close() }, t("New sale")),
       h("button", { class: "btn ghost", onclick: () => shareReceipt(r) }, "📤 " + t("Share")),
       h("button", { class: "btn gold", onclick: printReceipt }, t("Print receipt")))));
