@@ -861,7 +861,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me">👤 Staff phone</button>
     <button data-view="guest">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.34 · f0de3</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.34 · 5e6be</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -934,10 +934,15 @@ html, body { max-width:100%; overflow-x:hidden; }
 // In-memory storage for the demo (fresh start on every load).
 const localStorage = (() => { const m = new Map(); return {
   getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; })();
-const navigator = { onLine: true };
+// The demo's own "online" switch (Internet ON/OFF). Everything else — the camera (mediaDevices),
+// vibrate, share, clipboard … — is the phone's real navigator.
+const navigator = new Proxy({ onLine: true }, {
+  get: (o, k) => { if (k in o) return o[k]; const v = window.navigator[k]; return typeof v === "function" ? v.bind(window.navigator) : v; },
+  set: (o, k, v) => { o[k] = v; return true; },
+});
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "f0de3e43601f";
+const DEMO_BUILD = "5e6becfa2866";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -6581,7 +6586,8 @@ function photoButton(current, onPhoto, opts = {}) {
   // Two ways, so one always works: 📷 Camera opens the camera straight away (capture); 🖼 Gallery picks a
   // photo or screenshot already on the phone. (Newer Android photo pickers have no camera, and some
   // in-app browsers block the direct camera — with both buttons the waiter is never stuck.)
-  const cam = h("input", { type: "file", accept: "image/*", capture: "environment", "data-photo": "camera", onchange: () => picked(cam) });
+  // (used only when there is no in-app camera: the phone's own menu — Camera / Photos — as before)
+  const cam = h("input", { type: "file", accept: "image/*", "data-photo": "camera", onchange: () => picked(cam) });
   const gal = h("input", { type: "file", accept: "image/*", "data-photo": "gallery", onchange: () => picked(gal) });
   draw();
   return h("div", { class: "photo-btn" },
@@ -6710,7 +6716,7 @@ function proofPhotoEditor(p, img) {
     try { pending = await compressPhoto(f, 1400, 0.72); draw(); } catch (e) { toast("Photo failed: " + explain(e), "err"); draw(); }
     finally { URL.revokeObjectURL(quick); }
   };
-  const cam = h("input", { type: "file", accept: "image/*", capture: "environment", "data-photo": "retake", onchange: () => pick(cam) });
+  const cam = h("input", { type: "file", accept: "image/*", "data-photo": "retake", onchange: () => pick(cam) });
   const gal = h("input", { type: "file", accept: "image/*", "data-photo": "retake-gallery", onchange: () => pick(gal) });
   const keep = (b64) => {
     queuePaymentPhoto(p.payment_id, b64, { acting_user_id: user.id }, false, true)();
