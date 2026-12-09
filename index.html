@@ -535,6 +535,14 @@ a.btn.ghost { border: 1px solid var(--line); }
   .lines { flex: 1 0 auto; min-height: 9.5rem; max-height: 45vh; overflow: auto; padding: .4rem 1rem; }
   .route-tag { display: inline-block; font-size: .7rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px; vertical-align: middle;
     background: var(--field); color: var(--muted); white-space: nowrap; }
+  .station-head { display: flex; justify-content: space-between; font-size: .78rem; font-weight: 800; letter-spacing: .02em;
+    padding: .3rem .55rem; margin: .55rem 0 .1rem; border-radius: 8px; }
+  .station-head:first-child { margin-top: .1rem; }
+  .station-head.kitchen { background: #fde8d4; color: #8a4a12; }
+  .station-head.barista { background: #e6dccf; color: #5b3a26; }
+  .station-head.none { background: #e8eef0; color: #3b5560; }
+  .send-split { display: flex; justify-content: center; gap: .4rem; flex-wrap: wrap; margin-top: .3rem; }
+  .send-to { font-size: .8rem; font-weight: 700; padding: .1rem .55rem; border-radius: 999px; background: rgba(255,255,255,.9); color: #4a2f22; }
   button.route-tag.edit { border: 1px dashed currentColor; cursor: pointer; min-height: 0; line-height: 1.5; }
   button.route-tag.changed { outline: 2px solid var(--accent-line, #c9a227); }
   .route-tag.kitchen { background: #fde8d4; color: #8a4a12; }
@@ -3272,7 +3280,7 @@ const AM = {
   "Day colours": "የቀን ቀለሞች",
   "Night colours": "የሌሊት ቀለሞች",
   "Cashier": "ገንዘብ ተቀባይ",
-  "Chef": "ሼፍ", "Tap to change who makes it": "ማን እንደሚያዘጋጀው ለመቀየር ይንኩ",
+  "Chef": "ሼፍ", "To the chef (kitchen)": "ወደ ሼፍ (ኩሽና)", "To the barista": "ወደ ባሪስታ", "Waiter brings (fridge)": "አስተናጋጅ ያመጣል (ፍሪጅ)", "Tap to change who makes it": "ማን እንደሚያዘጋጀው ለመቀየር ይንኩ",
   "Cleaner": "ጽዳት",
   "Security": "ጥበቃ",
   "Manager": "ሥራ አስኪያጅ",
@@ -6006,6 +6014,21 @@ function routeSummary(lines, withNames = false) {
   }).filter(Boolean).join(withNames ? "  ·  " : " · ");
 }
 
+// The order list is split by who makes it, so the waiter sees before sending: food → chef, drinks → barista.
+function byStation(lines) {
+  return ["kitchen", "barista", "none"].map((st) => [st, lines.filter((l) => stationOf(l) === st)]).filter(([, ls]) => ls.length);
+}
+const STATION_HEAD = { kitchen: "To the chef (kitchen)", barista: "To the barista", none: "Waiter brings (fridge)" };
+function stationHeader(st, ls) {
+  return h("div", { class: "station-head " + st, "data-station": st },
+    h("span", {}, `${ROUTE[st][0]} ${t(STATION_HEAD[st])}`), h("span", { class: "num" }, ls.reduce((n, l) => n + l.qty, 0)));
+}
+// What the Send button says goes where, one row per station.
+function sendSplit(lines) {
+  return h("span", { class: "send-split" }, ...byStation(lines).map(([st, ls]) =>
+    h("span", { class: "send-to " + st, "data-station": st }, `${ROUTE[st][0]} ${ls.reduce((n, l) => n + l.qty, 0)} → ${t(ROUTE[st][1])}`)));
+}
+
 function sendOrder() {
   if (!order.lines.length) return;
   const meta = { acting_user_id: user.id };
@@ -6843,7 +6866,7 @@ function render() {
         h("input", { placeholder: t("Table"), value: order.table, oninput: (e) => { order.table = e.target.value; } }),
         (catalog.tables ?? []).length ? h("button", { class: "btn ghost small", style: "white-space:nowrap", onclick: showFloor }, "▦ " + t("Choose table")) : "") : ""),
     h("div", { class: "lines" },
-      order.lines.length ? order.lines.map((l) => h("div", { class: "line" },
+      order.lines.length ? byStation(order.lines).flatMap(([st, ls]) => [stationHeader(st, ls), ...ls.map((l) => h("div", { class: "line" },
         h("div", {}, pick(l), " ", routeTag(l, true), optionText(l) ? h("div", { class: "line-opts" }, optionText(l)) : "",
           h("div", { class: "muted num", style: "font-size:.8rem" }, l.reward ? "🎁 " + t("Free — loyalty") : birr(l.price))),
         h("div", { class: "num", style: "text-align:right;font-weight:600" }, l.reward ? t("Free") : birr(l.price * l.qty)),
@@ -6852,7 +6875,7 @@ function render() {
           l.reward ? h("span") : h("button", { onclick: () => changeQty(l, 1), "aria-label": "more" }, "+")),
         optionsFor(l).length ? h("div", { class: "opt-chips" }, ...optionsFor(l).map((o) =>
           h("button", { class: "opt-chip" + ((l.options ?? []).includes(o.id) ? " on" : ""), onclick: () => toggleOption(l, o) },
-            pick(o), Number(o.price_change) ? h("small", {}, ` +${Number(o.price_change)}`) : ""))) : h("span")))
+            pick(o), Number(o.price_change) ? h("small", {}, ` +${Number(o.price_change)}`) : ""))) : h("span")))])
       : h("div", { class: "empty" }, t("Tap a product to add it."))),
     h("div", { class: "pay" },
       Number(order.discount) ? h("div", { class: "rrow", style: "font-size:.9rem" }, h("span", {}, `${t("Discount")} (${user.full_name})`),
@@ -6872,7 +6895,7 @@ function render() {
       h("div", { class: "muted", style: "font-size:.75rem;margin-top:-.4rem" }, vatOnTop() ? `${t("VAT")} ${vatRate()}% ${t("added")}` : t("VAT included")),
       h("button", { class: "btn", style: "padding:.85rem;font-size:1.02rem", disabled: !order.lines.length, onclick: sendOrder },
         addingTo ? `${t("Send")} → ${addingTo.label}` : `${t("Send to barista / kitchen")}`,
-        order.lines.length ? h("span", { class: "send-route" }, routeSummary(order.lines)) : ""),
+        order.lines.length ? h("span", { class: "send-route" }, sendSplit(order.lines)) : ""),
       onlyMaker() ? h("div", { class: "muted", style: "text-align:center;font-size:.82rem" }, "💵 " + t("The cashier collects the payment for your orders.")) : "",
       addingTo || onlyMaker() ? "" : h("div", { class: "muted", style: "text-align:center;font-size:.78rem" }, t("or take payment now:")),
       ...(addingTo || onlyMaker() ? [] : order.payments.map((p, i) => paymentRow(p, i))),
