@@ -634,6 +634,9 @@ a.btn.ghost { border: 1px solid var(--line); }
   @media (max-width: 720px) { .two { grid-template-columns: 1fr; } .hide-sm { display: none; } }
 
 
+  .st-tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px; margin-right: .4rem; vertical-align: middle; }
+  .st-tag.kitchen { background: #fde8d4; color: #8a4a12; }
+  .st-tag.barista { background: #e6dccf; color: #5b3a26; }
   main { padding: 1rem; }
   .tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .8rem; }
   .ticket { border-top: 6px solid var(--accent-line); }
@@ -1856,7 +1859,7 @@ const DEMO = (() => {
               if (!o || o.status !== "open") throw err(409, "INVALID_STATE: order is not open");
               for (const it of m.payload.items) {
                 const pr = products.find((x) => x.id === it.product_id);
-                o.items.push({ id: it.id, product: pr, qty: it.qty, unit_price: pr.price, station: categories.find((c) => c.id === pr.category_id).station, prep_status: "pending", created_at: new Date().toISOString() });
+                o.items.push({ id: it.id, product: pr, qty: it.qty, unit_price: pr.price, station: ["kitchen","barista","none"].includes(it.station) ? it.station : categories.find((c) => c.id === pr.category_id).station, prep_status: "pending", created_at: new Date().toISOString() });
               }
             } else if (m.kind === "order.split") {          // split bill: move items to a new bill for the same table
               const P = m.payload;
@@ -1890,7 +1893,7 @@ const DEMO = (() => {
       case "/api/kitchen/queue": {
         const st = url.searchParams.get("station");
         return orders.filter((o) => o.status !== "void").flatMap((o) => o.items
-          .filter((it) => it.station === st && ["pending", "preparing", "ready"].includes(it.prep_status))
+          .filter((it) => (st ? it.station === st : it.station !== "none") && ["pending", "preparing", "ready"].includes(it.prep_status))
           .map((it) => ({ id: it.id, qty: it.qty, prep_status: it.prep_status, station: it.station, name: it.product.name,
             name_am: it.product.name_am, order_no: o.order_no, table_label: o.table_label, order_type: o.order_type, created_at: o.created_at,
             waiter: o.waiter, started_by: it.started_by, made_by: it.ready_by })));
@@ -3276,7 +3279,9 @@ const AM = {
   "Photo saved ✓": "ፎቶ ተቀምጧል ✓",
   "Change my photo": "ፎቶዬን ቀይር",
   "offline login": "ከመስመር ውጭ መግቢያ",
-  "Barista screen": "የባሪስታ ስክሪን",
+  "Barista screen": "የባሪስታ ስክሪን", "Kitchen & bar screen": "የኩሽና እና የባሪስታ ስክሪን", "food & drinks": "ምግብ እና መጠጥ",
+  "Shows the orders for this station. A barista tablet shows drinks; the kitchen tablet shows food. One tablet for both: choose Both.":
+    "የዚህን ክፍል ትዕዛዞች ያሳያል። የባሪስታ ታብሌት መጠጥ፣ የኩሽና ታብሌት ምግብ ያሳያል። ለሁለቱም አንድ ታብሌት ከሆነ ሁለቱም ይምረጡ።",
   "Kitchen screen": "የወጥ ቤት ስክሪን",
   "enter a number": "ቁጥር ያስገቡ",
   "All staff combined": "ሁሉም ሰራተኞች በአንድ ላይ",
@@ -6963,23 +6968,26 @@ async function start() {
 }
 
 // ⚙ Settings on the kitchen / barista tablet: which screen, text size (big for across the room), sounds, sign out.
+// "all" = one tablet shared by the chef and the barista: food and drinks together, each item marked 🍳 or ☕.
+const screenName = () => (station === "barista" ? "Barista screen" : station === "all" ? "Kitchen & bar screen" : "Kitchen screen");
+const STATIONS = [["kitchen", "🍳 ", "Kitchen", "food"], ["barista", "☕ ", "Barista", "drinks"], ["all", "🍳☕ ", "Both", "food & drinks"]];
 function pickStation(k) { station = k; seen = null; localStorage.setItem("zb.kitchen.station", k); load(); }
 function showSettings() {
   openDeviceSettings({
-    person: api.session?.user, device: t(station === "barista" ? "Barista screen" : "Kitchen screen"), outbox, rerender: render,
+    person: api.session?.user, device: t(screenName()), outbox, rerender: render,
     home: () => { window.__demoOpen("/home/"); }, signOut: () => { api.session = null; showLogin(); },
     extra: (close, redraw) => [h("section", { class: "card dev-card", "data-sec": "station" },
       h("h3", { style: "margin-top:0" }, "🍳 " + t("Which screen")),
-      h("span", { class: "lang-toggle seg", "data-set": "station" }, ...[["kitchen", "Kitchen"], ["barista", "Barista"]].map(([k, l]) =>
+      h("span", { class: "lang-toggle seg", "data-set": "station" }, ...STATIONS.map(([k, , l]) =>
         h("button", { type: "button", class: station === k ? "active" : "", "data-value": k, onclick: () => { pickStation(k); redraw(); } }, t(l)))),
-      h("p", { class: "muted", style: "font-size:.85rem;margin-bottom:0" }, t("Shows the orders for this station. A barista tablet shows drinks; the kitchen tablet shows food.")))],
+      h("p", { class: "muted", style: "font-size:.85rem;margin-bottom:0" }, t("Shows the orders for this station. A barista tablet shows drinks; the kitchen tablet shows food. One tablet for both: choose Both.")))],
   });
 }
 
 async function load() {
   try {
     await outbox.flush();
-    queue = await api.call(`/api/kitchen/queue?station=${station}`);
+    queue = await api.call(`/api/kitchen/queue?station=${station === "all" ? "" : station}`);
     const fresh = queue.filter((q) => q.prep_status === "pending" && seen && !seen.has(q.id));
     if (fresh.length) { bell("new"); toast(`🔔 ${fresh.map((f) => `${f.qty}× ${pick(f)}`).join(", ")} → ${fresh[0].waiter ?? ""}`); }
     seen = new Set([...(seen ?? []), ...queue.map((q) => q.id)]);
@@ -7005,17 +7013,18 @@ function render() {
     if (!byOrder.has(q.order_no)) byOrder.set(q.order_no, { ...q, items: [] });
     byOrder.get(q.order_no).items.push({ ...q, prep_status: s });
   }
+  if (station === "all") for (const o of byOrder.values()) o.items.sort((a, b) => (a.station === "kitchen" ? 0 : 1) - (b.station === "kitchen" ? 0 : 1));
   const next = { pending: ["preparing", "Start"], preparing: ["ready", "Ready"], ready: ["served", "Served"] };
   const me = api.session?.user?.full_name;
   const tickets = [...byOrder.values()];
 
   root.replaceChildren(
     h("div", { class: "topbar" },
-      h("div", { class: "brand" }, brandMark(), h("small", {}, who(api.session?.user ?? { full_name: me }, api.session?.token, t(station === "barista" ? "Barista screen" : "Kitchen screen")))),
+      h("div", { class: "brand" }, brandMark(), h("small", {}, who(api.session?.user ?? { full_name: me }, api.session?.token, t(screenName())))),
       h("div", { class: "spacer" }),
-      h("span", { class: "lang-toggle station-pick" }, ...[["kitchen", "🍳 ", "Kitchen", "food"], ["barista", "☕ ", "Barista", "drinks"]].map(([k, icon, l, what]) =>
+      h("span", { class: "lang-toggle station-pick" }, ...STATIONS.map(([k, icon, l, what]) =>
         h("button", { class: station === k ? "active" : "", "data-station": k, title: t(what), onclick: () => {
-          station = k; seen = null; localStorage.setItem("zb.kitchen.station", k); load(); } }, icon + t(l), h("small", { class: "nav-label" }, ` · ${t(what)}`)))),
+          pickStation(k); } }, icon + t(l), h("small", { class: "nav-label" }, ` · ${t(what)}`)))),
       h("button", { class: "take-order", onclick: () => { location.href = "/pos/"; } }, "🧾 " + t("Take an order")),
       settingsButton(showSettings),
       langToggle(render),
@@ -7028,7 +7037,8 @@ function render() {
         h("div", { class: "waiter" }, `→ ${o.waiter ?? "—"}`),
         h("div", { class: "muted", style: "font-size:.8rem" }, o.order_no),
         ...o.items.map((i) => h("div", { class: `item ${i.prep_status === "ready" ? "ready" : ""}` },
-          h("span", { class: "q" }, i.qty), h("span", {}, pick(i), i.note ? h("div", { class: "muted" }, i.note) : "",
+          h("span", { class: "q" }, i.qty), h("span", {},
+            station === "all" ? h("span", { class: "st-tag " + i.station, "data-station": i.station }, i.station === "barista" ? "☕ " + t("Barista") : "🍳 " + t("Chef")) : "", pick(i), i.note ? h("div", { class: "muted" }, i.note) : "",
             i.prep_status === "ready" && i.made_by ? h("div", { class: "muted", style: "font-size:.78rem" }, `✓ ${i.made_by}`) : ""),
           h("button", { class: `btn small ${i.prep_status === "preparing" ? "gold" : ""}`,
             onclick: () => setStatus(i, next[i.prep_status][0]) }, t(next[i.prep_status][1])))));
