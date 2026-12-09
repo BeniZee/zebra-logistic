@@ -540,6 +540,32 @@ a.btn.ghost { border: 1px solid var(--line); }
   .lines { flex: 1 0 auto; min-height: 9.5rem; max-height: 45vh; overflow: auto; padding: .4rem 1rem; }
   .route-tag { display: inline-block; font-size: .7rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px; vertical-align: middle;
     background: var(--field); color: var(--muted); white-space: nowrap; }
+  .receipt .big-total { font-size: 1.12em; padding: .15rem 0; }
+  .receipt .tip-suggest { margin-top: .4rem; padding-top: .3rem; border-top: 1px dashed #999; }
+  .cam-overlay { position: fixed; inset: 0; z-index: 200; background: #000; color: #fff; display: flex; flex-direction: column; }
+  .cam-top { display: flex; align-items: center; gap: .6rem; padding: .6rem .8rem; background: rgba(0,0,0,.6); }
+  .cam-title { font-weight: 700; flex: 1; font-size: .95rem; }
+  .cam-count { font-size: .85rem; color: #9be3b9; font-weight: 700; }
+  .cam-x { background: rgba(255,255,255,.15); color: #fff; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.4rem; min-height: 0; padding: 0; }
+  .cam-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .cam-video, .cam-still { width: 100%; height: 100%; object-fit: contain; }
+  .cam-still { display: none; position: absolute; inset: 0; background: #000; }
+  .cam-overlay.review .cam-still { display: block; }
+  .cam-msg { position: absolute; left: 1rem; right: 1rem; text-align: center; font-weight: 600; }
+  .cam-msg:empty { display: none; }
+  .cam-help { font-weight: 400; font-size: .9rem; opacity: .85; margin-top: .4rem; }
+  .cam-bar { display: flex; align-items: center; justify-content: space-around; padding: 1rem .8rem calc(1rem + env(safe-area-inset-bottom)); background: rgba(0,0,0,.6); gap: .8rem; }
+  .cam-overlay .review-only { display: none; }
+  .cam-overlay.review .review-only { display: flex; }
+  .cam-overlay.review .live-only { display: none; }
+  .cam-shutter { width: 76px; height: 76px; border-radius: 50%; border: 5px solid #fff; background: rgba(255,255,255,.25); padding: 0; min-height: 0; }
+  .cam-shutter:active { background: #fff; }
+  .cam-overlay.no-cam .cam-shutter { opacity: .3; pointer-events: none; }
+  .cam-side { display: flex; flex-direction: column; align-items: center; gap: .15rem; background: none; border: none; color: #fff; font-size: 1.5rem; min-width: 64px; cursor: pointer; }
+  .cam-side span { font-size: .78rem; font-weight: 600; }
+  .cam-side input { display: none; }
+  .cam-bar .btn { flex: 1; font-size: 1.05rem; padding: .85rem; }
+  .cam-bar .cam-reject { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.4); }
   .photo-thumbs { display: flex; gap: .35rem; flex-wrap: wrap; margin: .3rem 0; }
   .photo-thumb { position: relative; width: 52px; height: 52px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #eee; }
   .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -771,6 +797,7 @@ a.btn.ghost { border: 1px solid var(--line); }
 #view-guest.active { display:flex; justify-content:center; padding:1.2rem; gap:2rem; align-items:flex-start; flex-wrap:wrap; }
 #app-menu { min-height:100%; }
 /* ---- demo shell ---- */
+html, body { max-width:100%; overflow-x:hidden; }
 .demo-bar { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; padding:.55rem .8rem; background:#2b1d18; color:#f3ece0; position:sticky; top:0; z-index:40; }
 .modal-bg { z-index:60; } /* pop-ups cover the demo button bar, so their close button is always tappable */
 .build-tag { font-size:.72rem; color:#b9a99c; margin-right:.4rem; }
@@ -812,7 +839,8 @@ html, body { max-width:100%; overflow-x:hidden; }
   .demo-bar .title { display:none; }
   .demo-tabs { flex:1 1 100%; flex-wrap:wrap; overflow:visible; }
   .demo-tabs button { padding:.4rem .55rem; font-size:.8rem; flex:1 1 auto; }
-  .net { font-size:.72rem; margin-left:auto; flex:none; gap:.25rem; } .net button { padding:.35rem .5rem; }
+  .net { font-size:.72rem; margin-left:auto; flex:1 1 100%; flex-wrap:wrap; justify-content:flex-end; gap:.25rem; min-width:0; } .net button { padding:.35rem .5rem; }
+  .build-tag { font-size:.66rem; }
   #view-owner.active, #view-me.active, #view-home.active, #view-guest.active { padding:0; }
   .phone { border-width:0; border-radius:0; box-shadow:none; height:calc(100dvh - var(--demo-bar-h, 52px)); width:100%; }
   .side-note { display:none; }
@@ -833,7 +861,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me">👤 Staff phone</button>
     <button data-view="guest">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.34 · 9f6fb</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.34 · f0de3</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -909,7 +937,7 @@ const localStorage = (() => { const m = new Map(); return {
 const navigator = { onLine: true };
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "9f6fba266813";
+const DEMO_BUILD = "f0de3e43601f";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -3387,7 +3415,7 @@ const AM = {
   "Day colours": "የቀን ቀለሞች",
   "Night colours": "የሌሊት ቀለሞች",
   "Cashier": "ገንዘብ ተቀባይ",
-  "Chef": "ሼፍ", "Camera": "ካሜራ", "Gallery": "ከፎቶዎች", "Short by": "የጎደለው", "received": "የተቀበሉት", "to pay": "የሚከፈል", "Take the full amount, or use ✂ Split to pay the rest another way.": "ሙሉውን ይቀበሉ፣ ወይም ቀሪውን በሌላ መንገድ ለማስከፈል ✂ ክፈል ይጠቀሙ።", "Next order": "ቀጣዩ ትዕዛዝ", "open": "ክፍት", "More photos later: My tables → 📷 Payment photos → Add another photo.": "ተጨማሪ ፎቶዎች በኋላ፦ የኔ ጠረጴዛዎች → 📷 የክፍያ ፎቶዎች → ሌላ ፎቶ ጨምር።", "Reject": "አትቀበል", "Photo rejected — not kept": "ፎቶው ተሰርዟል — አልተቀመጠም", "Preparing the photo…": "ፎቶው እየተዘጋጀ ነው…", "Cleaned by the owner": "በባለቤቱ ተሰርዟል", "Clean the photo gallery": "የፎቶ ማህደሩን አጽዳ", "Clean gallery": "ማህደሩን አጽዳ", "Kept": "የተቀመጡ", "oldest": "የቆየው", "Choose": "ይምረጡ",
+  "Chef": "ሼፍ", "Starting the camera…": "ካሜራው እየተከፈተ ነው…", "The camera is blocked or not available.": "ካሜራው ተዘግቷል ወይም የለም።", "Allow the camera: tap 🔒 next to the web address → Permissions → Camera → Allow. Or use 🖼 Gallery to pick a photo or screenshot.": "ካሜራውን ይፍቀዱ፦ ከድረ-ገጹ አድራሻ አጠገብ 🔒 ይንኩ → ፈቃዶች → ካሜራ → ፍቀድ። ወይም ፎቶ ወይም ስክሪንሾት ለመምረጥ 🖼 ከፎቶዎች ይጠቀሙ።", "Done": "ጨርሻለሁ", "Take photo": "ፎቶ አንሳ", "No open orders. Orders you send show here until they are paid.": "ክፍት ትዕዛዝ የለም። የላኳቸው ትዕዛዞች እስኪከፈሉ ድረስ እዚህ ይታያሉ።", "No payment photos yet. Telebirr / bank payments you collect show here with their photos.": "እስካሁን የክፍያ ፎቶ የለም። የሚሰበስቡት የቴሌብር / ባንክ ክፍያ ከፎቶው ጋር እዚህ ይታያል።", "Total (incl. VAT)": "ጠቅላላ (ተ.እ.ታ ጨምሮ)", "To pay with tip": "ከጉርሻ ጋር የሚከፈል", "Suggested tip (optional, not included)": "የሚመከር ጉርሻ (በፈቃድ፣ አልተጨመረም)", "Camera": "ካሜራ", "Gallery": "ከፎቶዎች", "Short by": "የጎደለው", "received": "የተቀበሉት", "to pay": "የሚከፈል", "Take the full amount, or use ✂ Split to pay the rest another way.": "ሙሉውን ይቀበሉ፣ ወይም ቀሪውን በሌላ መንገድ ለማስከፈል ✂ ክፈል ይጠቀሙ።", "Next order": "ቀጣዩ ትዕዛዝ", "open": "ክፍት", "More photos later: My tables → 📷 Payment photos → Add another photo.": "ተጨማሪ ፎቶዎች በኋላ፦ የኔ ጠረጴዛዎች → 📷 የክፍያ ፎቶዎች → ሌላ ፎቶ ጨምር።", "Reject": "አትቀበል", "Photo rejected — not kept": "ፎቶው ተሰርዟል — አልተቀመጠም", "Preparing the photo…": "ፎቶው እየተዘጋጀ ነው…", "Cleaned by the owner": "በባለቤቱ ተሰርዟል", "Clean the photo gallery": "የፎቶ ማህደሩን አጽዳ", "Clean gallery": "ማህደሩን አጽዳ", "Kept": "የተቀመጡ", "oldest": "የቆየው", "Choose": "ይምረጡ",
   "Older than 1 year": "ከ1 ዓመት በላይ የቆዩ", "Older than 2 years": "ከ2 ዓመት በላይ የቆዩ", "Older than 3 years": "ከ3 ዓመት በላይ የቆዩ", "Older than 5 years": "ከ5 ዓመት በላይ የቆዩ",
   "Payment photos are never deleted by the app — they stay until you clean them. Keep them as long as your accountant needs them for tax.": "የክፍያ ፎቶዎች በመተግበሪያው አይሰረዙም — እርስዎ እስኪያጸዱ ድረስ ይቀመጣሉ። ለግብር ሂሳብ ሹሙ እስከሚፈልገው ጊዜ ያቆዩዋቸው።",
   "Clean photos taken": "የሚጸዱ ፎቶዎች", "Clean all payment photos taken before": "ከዚህ ቀን በፊት የተነሱ የክፍያ ፎቶዎች ሁሉ ይጽዱ", "This cannot be undone.": "ይህ መመለስ አይቻልም።",
@@ -6116,7 +6144,7 @@ function showTables() {
   modal(ordersTitle(), (close) => {
     const orders = allMyOrders();
     const photosBtn = h("button", { class: "btn ghost small", onclick: () => { close(); showMyPhotos(); } }, "📷 " + t("Payment photos"));
-    if (!orders.length) return h("div", {}, h("div", { class: "empty" }, "—"), photosBtn);
+    if (!orders.length) return h("div", {}, h("div", { class: "empty" }, "🍽 " + t("No open orders. Orders you send show here until they are paid.")), photosBtn);
     return h("div", {}, photosBtn, ...orders.map((o) => h("div", { class: "card", style: "margin:.5rem 0;padding:.8rem" },
       h("div", { style: "display:flex;justify-content:space-between;gap:.5rem" },
         h("strong", {}, `${o.table_label ? t("Table") + " " + o.table_label : t(o.order_type === "takeaway" ? "Takeaway" : "Dine in")} · ${o.order_no}`),
@@ -6315,7 +6343,7 @@ function payEqually(o) {
           save(localOpenKey(), load(localOpenKey(), []).filter((l) => l.id !== o.id));
           const receipt = { order_no: o.order_no, at: new Date().toISOString(), table: o.table_label, type: o.order_type, total: Number(o.total), tip: 0,
             lines: (o.items ?? []).map((i) => ({ name: i.name, name_am: i.name_am, qty: i.qty, price: Number(i.price) })),
-            payments: pays.map((r, k) => ({ name: `${t("Person")} ${k + 1} · ${account(r.acc).name}`, amount: Number(r.amount), reference: r.ref.trim() })),
+            payments: pays.map((r, k) => ({ name: `${t("Person")} ${k + 1} · ${account(r.acc).kind === "cash" ? t("Cash") : account(r.acc).name}`, amount: Number(r.amount), reference: r.ref.trim() })),
             split: n, cashier: user.full_name, photos: links.filter(Boolean).length };
           const recent = load(K.recent, []); recent.unshift({ order_no: o.order_no, total: Number(o.total), at: receipt.at, mutation: null, receipt }); save(K.recent, recent.slice(0, 30));
           close(); render(); sync(); showReceipt(receipt);
@@ -6383,7 +6411,7 @@ function collectPayment(o) {
       const lines = (o.items ?? []).map((i) => ({ name: i.name, name_am: i.name_am, qty: i.qty, price: Number(i.price) }));
       const tend = Number(tendered.value || 0);
       const receipt = { order_no: o.order_no, at: new Date().toISOString(), lines, total: Number(o.total), tip: tipAmt, type: o.order_type, table: o.table_label,
-        payments: [{ name: a.name, amount: toPay(), reference: ref.value.trim() }],
+        payments: [{ name: a.name, cash: a.kind === "cash", amount: toPay(), reference: ref.value.trim(), tendered: a.kind === "cash" ? tend : 0 }],
         change: a.kind === "cash" && tend > toPay() ? tend - toPay() : 0, cashier: user.full_name, photos: link ? 1 : 0 };
       const recent = load(K.recent, []);
       recent.unshift({ order_no: o.order_no, total: Number(o.total), at: receipt.at, mutation: null, receipt });
@@ -6507,8 +6535,14 @@ function photoButton(current, onPhoto, opts = {}) {
     if (!H.photos.length) H.scan0 = pendingScan;
     H.photos.push(pending); setPending(null, null); tell(); draw();
     toast(`📷 ${t("Photo saved ✓")} (${H.photos.length})`);
-    try { cam.click(); } catch {}                  // ready for the next picture straight away
   } }, "✓ " + t("Save photo"));
+  // a photo saved in the in-app camera (the camera already asked ✓ Save / ✕ Reject)
+  const addSaved = (b64) => {
+    const first = !H.photos.length;
+    H.photos.push(b64); tell(); draw();
+    scanPhoto(b64, result, opts, (scan) => { if (first && H.photos[0] === b64) { H.scan0 = scan; tell(); } });
+  };
+  const openCam = (e) => { if (openCamera(addSaved)) e?.preventDefault(); };   // no camera API → the phone's own camera screen
   const rejectBtn = h("button", { type: "button", class: "btn small ghost photo-reject", onclick: () => {
     if (!pending) return;
     setPending(null, null); result.replaceChildren(); draw();
@@ -6551,10 +6585,72 @@ function photoButton(current, onPhoto, opts = {}) {
   const gal = h("input", { type: "file", accept: "image/*", "data-photo": "gallery", onchange: () => picked(gal) });
   draw();
   return h("div", { class: "photo-btn" },
-    h("div", { class: "photo-actions" }, h("label", { class: "cam-label" }, "📷 ", labelText, cam),
+    h("div", { class: "photo-actions" }, h("label", { class: "cam-label", onclick: openCam }, "📷 ", labelText, cam),
       h("label", { class: "alt gal-label" }, "🖼 ", t("Gallery"), gal), saveBtn, rejectBtn),
     preview, status, thumbs, result);
 }
+// ---------------------------------------------------------------- in-app camera (like WhatsApp / Telebirr)
+// Live camera inside the app: big shutter → the photo shows → ✓ Save photo or ✕ Reject → back to the live
+// camera for the next photo; Done closes it. Every saved photo goes to onPhoto(base64 jpeg).
+// Returns false when the phone has no camera API — the caller then uses the phone's own camera screen.
+function openCamera(onPhoto, opts = {}) {
+  if (!navigator.mediaDevices?.getUserMedia) return false;
+  let stream = null, shot = null, saved = 0;
+  const video = h("video", { class: "cam-video", autoplay: true, playsinline: true });
+  video.muted = true; video.setAttribute("playsinline", ""); video.setAttribute("muted", "");
+  const still = h("img", { class: "cam-still", alt: "" });
+  const msg = h("div", { class: "cam-msg" });
+  const count = h("div", { class: "cam-count" });
+  const close = () => { stream?.getTracks().forEach((tr) => tr.stop()); overlay.remove(); document.removeEventListener("keydown", onKey); opts.onClose?.(saved); };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  const show = () => {
+    overlay.classList.toggle("review", !!shot);
+    still.src = shot ? "data:image/jpeg;base64," + shot : "";
+    count.textContent = saved ? `✓ ${saved} ${t(saved === 1 ? "photo saved" : "photos saved")}` : "";
+  };
+  const snap = () => {
+    if (!video.videoWidth) return;
+    const k = Math.min(1, 1400 / Math.max(video.videoWidth, video.videoHeight));
+    const c = Object.assign(document.createElement("canvas"), { width: Math.round(video.videoWidth * k), height: Math.round(video.videoHeight * k) });
+    c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+    shot = c.toDataURL("image/jpeg", 0.75).split(",")[1];
+    navigator.vibrate?.(30);
+    show();
+  };
+  const save = () => { if (!shot) return; onPhoto(shot); saved++; shot = null; show(); toast(`📷 ${t("Photo saved ✓")} (${saved})`); };
+  const reject = () => { shot = null; show(); toast("✕ " + t("Photo rejected — not kept")); };
+  const gal = h("input", { type: "file", accept: "image/*", "data-photo": "cam-gallery", style: "display:none", onchange: async () => {
+    const f = gal.files?.[0]; gal.value = ""; if (!f) return;
+    try { shot = await compressPhoto(f, 1400, 0.72); show(); } catch (e) { toast("Photo failed: " + explain(e), "err"); }
+  } });
+  const overlay = h("div", { class: "cam-overlay", role: "dialog", "aria-label": t("Camera") },
+    h("div", { class: "cam-top" }, h("span", { class: "cam-title" }, opts.title ?? "📷 " + t("Photo of payment confirmation")), count,
+      h("button", { class: "cam-x", "aria-label": t("Close"), onclick: close }, "×")),
+    h("div", { class: "cam-stage" }, video, still, msg),
+    h("div", { class: "cam-bar live-only" },
+      h("label", { class: "cam-side" }, "🖼", h("span", {}, t("Gallery")), gal),
+      h("button", { class: "cam-shutter", "aria-label": t("Take photo"), onclick: snap }),
+      h("button", { class: "cam-side cam-done", onclick: close }, "✓", h("span", {}, t("Done")))),
+    h("div", { class: "cam-bar review-only" },
+      h("button", { class: "btn ghost cam-reject", onclick: reject }, "✕ " + t("Reject")),
+      h("button", { class: "btn cam-save", onclick: save }, "✓ " + t("Save photo"))));
+  document.body.append(overlay);
+  document.addEventListener("keydown", onKey);
+  show();
+  msg.textContent = t("Starting the camera…");
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+    .then((st) => { stream = st; video.srcObject = st; return video.play().catch(() => {}); })
+    .then(() => { msg.textContent = ""; })
+    .catch((e) => {
+      overlay.classList.add("no-cam");
+      msg.replaceChildren(h("div", {}, "📷 " + t("The camera is blocked or not available.")),
+        h("div", { class: "cam-help" }, t("Allow the camera: tap 🔒 next to the web address → Permissions → Camera → Allow. Or use 🖼 Gallery to pick a photo or screenshot.")),
+        h("button", { class: "btn small", style: "margin-top:.6rem", onclick: () => gal.click() }, "🖼 " + t("Gallery")));
+      console.warn("camera", e?.name);
+    });
+  return true;
+}
+
 /** Ask the server to read the photo; show the result; fill in the reference. */
 async function scanPhoto(b64, box, { amount, setRef } = {}, done = () => {}) {
   if (!navigator.onLine) { box.replaceChildren(h("div", { class: "scan-note" }, "📶 " + t("No internet — the photo will be checked when the internet is back."))); return done(null); }
@@ -6616,21 +6712,20 @@ function proofPhotoEditor(p, img) {
   };
   const cam = h("input", { type: "file", accept: "image/*", capture: "environment", "data-photo": "retake", onchange: () => pick(cam) });
   const gal = h("input", { type: "file", accept: "image/*", "data-photo": "retake-gallery", onchange: () => pick(gal) });
-  const save = () => {
-    queuePaymentPhoto(p.payment_id, pending, { acting_user_id: user.id }, false, true)();
-    if (!p.proof_attachment_id) { img.src = "data:image/jpeg;base64," + pending; p.proof_attachment_id = "pending"; }
-    saved.push({ b64: pending });
-    pending = null; draw(); sync();
-    toast(`📷 ${t("Photo saved ✓")} (${saved.length})`);
-    try { cam.click(); } catch {}                  // ready for the next picture straight away
+  const keep = (b64) => {
+    queuePaymentPhoto(p.payment_id, b64, { acting_user_id: user.id }, false, true)();
+    if (!p.proof_attachment_id) { img.src = "data:image/jpeg;base64," + b64; p.proof_attachment_id = "pending"; }
+    saved.push({ b64 });
   };
+  const save = () => { keep(pending); pending = null; draw(); sync(); toast(`📷 ${t("Photo saved ✓")} (${saved.length})`); };
+  const openCam = (e) => { if (openCamera((b64) => { keep(b64); draw(); sync(); })) e?.preventDefault(); };
   const draw = () => {
     const shown = pending ? h("img", { class: "shot-img", src: "data:image/jpeg;base64," + pending })
       : saved.length ? img : h("div", { class: "shot-img missing" }, h("div", { class: "np-label" }, "📷 " + t("No photo")));
     wrap.replaceChildren(shown,
       h("div", { class: "photo-btn", style: "padding:.4rem .6rem 0" },
         h("div", { class: "photo-actions" },
-          h("label", { class: "cam-label" }, "📷 ", t(pending ? "Take again" : saved.length ? "Add another photo" : "Take photo"), cam),
+          h("label", { class: "cam-label", onclick: openCam }, "📷 ", t(pending ? "Take again" : saved.length ? "Add another photo" : "Take photo"), cam),
           h("label", { class: "alt gal-label" }, "🖼 ", t("Gallery"), gal),
           pending ? h("button", { type: "button", class: "btn small photo-save", onclick: save }, "✓ " + t("Save photo")) : "",
           pending ? h("button", { type: "button", class: "btn small ghost photo-reject", onclick: () => {
@@ -6661,7 +6756,7 @@ async function showMyPhotos() {
             h("div", { class: "sub" }, `${p.account} · ${p.provider_reference ?? ""}`),
             h("div", { class: "sub" }, `${p.table_label ? t("Table") + " " + p.table_label + " · " : ""}${timeAddis(p.created_at)}`)));
       })),
-    !pending.length && !list.length ? h("div", { class: "empty" }, "—") : ""));
+    !pending.length && !list.length ? h("div", { class: "empty" }, "📷 " + t("No payment photos yet. Telebirr / bank payments you collect show here with their photos.")) : ""));
 }
 
 // ------------------------------------------------------------- credit (ዱቤ)
@@ -6858,7 +6953,7 @@ function completeSale() {
     s + (account(p.account_id)?.kind === "cash" && Number(p.tendered) > Number(p.amount) ? Number(p.tendered) - Number(p.amount) : 0), 0);
   const receipt = { order_no: orderNo, at: new Date().toISOString(), lines: order.lines, total: total(), tip: tip(), discount: Number(order.discount || 0), type: order.type, table: order.table,
     payments: payments.map((p) => ({ name: p.account_id === CREDIT ? `${t("Credit (ዱቤ)")}: ${catalog.customers.find((c) => c.id === p.customer_id)?.name ?? ""}` : account(p.account_id)?.name,
-      amount: Number(p.amount), reference: p.reference, tendered: Number(p.tendered || 0) })),
+      cash: account(p.account_id)?.kind === "cash", amount: Number(p.amount), reference: p.reference, tendered: Number(p.tendered || 0) })),
     change, cashier: user.full_name, loyalty: loyaltyAfter(), photos: proofLinks.length };
   const recent = load(K.recent, []);
   recent.unshift({ order_no: orderNo, total: total(), at: receipt.at, mutation: closeId, receipt });
@@ -6874,6 +6969,13 @@ function completeSale() {
 // TIN and VAT number on every receipt (printed, on screen and shared), each shown when it is set.
 function taxIdLine(b) {
   return [b.tin ? `${t("TIN")} ${b.tin}` : "", b.vat_reg_no ? `${t("VAT No.")} ${b.vat_reg_no}` : ""].filter(Boolean).join(" · ");
+}
+// Suggested tip % printed on the receipt (only a suggestion; nothing is added). Settings → Till: receipt_tip_pcts.
+function tipSuggestPct() {
+  const v = catalog?.business?.receipt_tip_pcts;
+  if (Array.isArray(v)) return v.map(Number).filter((x) => x > 0);
+  if (typeof v === "string" && v.trim()) return v.split(/[ ,]+/).map(Number).filter((x) => x > 0);
+  return tipsOn() ? [5, 10, 15] : [];
 }
 function receiptView(r) {
   const b = catalog.business ?? {};
@@ -6899,13 +7001,22 @@ function receiptView(r) {
     h("hr"),
     onTop && vat ? h("div", { class: "rl" }, h("span", {}, t("Subtotal")), h("span", {}, birr(Math.round((r.total - vat) * 100) / 100))) : "",
     onTop && vat ? h("div", { class: "rl" }, h("span", {}, `${t("VAT")} ${rate}%`), h("span", {}, birr(vat))) : "",
-    h("div", { class: "rl b" }, h("span", {}, t("Total")), h("span", {}, birr(r.total))),
+    h("div", { class: "rl b big-total" }, h("span", {}, vat ? t("Total (incl. VAT)") : t("Total")), h("span", {}, birr(r.total))),
     !onTop && vat ? h("div", { class: "rl s" }, h("span", {}, `Incl. VAT ${rate}%`), h("span", {}, birr(vat))) : "",
     Number(r.tip) ? h("div", { class: "rl" }, h("span", {}, t("Tip — thank you!")), h("span", {}, birr(r.tip))) : "",
     Number(r.split) > 1 ? h("div", { class: "rl s" }, h("span", {}, `${t("Split equally")} ÷ ${r.split}`), h("span", {}, "")) : "",
-    Number(r.tip) ? h("div", { class: "rl b" }, h("span", {}, t("Paid")), h("span", {}, birr(Number(r.total) + Number(r.tip)))) : "",
-    ...r.payments.map((p) => h("div", { class: "rl s" }, h("span", {}, p.name + (p.reference ? ` (${p.reference})` : "")), h("span", {}, birr(p.amount)))),
-    r.change ? h("div", { class: "rl s" }, h("span", {}, t("Change")), h("span", {}, birr(r.change))) : "",
+    Number(r.tip) ? h("div", { class: "rl b" }, h("span", {}, t("To pay with tip")), h("span", {}, birr(Number(r.total) + Number(r.tip)))) : "",
+    // how the customer paid: the money actually given (cash received), then the change
+    ...r.payments.map((p) => {
+      const name = p.cash || /cash/i.test(p.name ?? "") && !/person/i.test(p.name ?? "") ? t("Cash") : p.name;
+      const given = p.cash && Number(p.tendered) > Number(p.amount) ? Number(p.tendered) : Number(p.amount);
+      return h("div", { class: "rl" }, h("span", {}, `${t("Paid")} — ${name}${p.reference ? ` (${p.reference})` : ""}`), h("span", {}, birr(given)));
+    }),
+    r.change ? h("div", { class: "rl" }, h("span", {}, t("Change")), h("span", {}, birr(r.change))) : "",
+    // suggested tips: only shown, never added (the customer decides)
+    !Number(r.tip) && tipSuggestPct().length ? h("div", { class: "tip-suggest s" },
+      h("div", { class: "c" }, t("Suggested tip (optional, not included)")),
+      h("div", { class: "c" }, tipSuggestPct().map((pc) => `${pc}% = ${birr(Math.round(r.total * pc) / 100)}`).join(" · "))) : "",
     h("hr"),
     !b.receipt_is_fiscal ? h("div", { class: "c s b" }, "Order slip — not a tax invoice / የሂሳብ ደረሰኝ አይደለም") : "",
     r.loyalty ? h("div", { class: "c s" }, `⭐ ${t("Loyalty")}: ${r.loyalty.stamps}/${r.loyalty.every}${r.loyalty.ready ? ` · ${r.loyalty.ready} ${t("free ready")}` : ` · ${r.loyalty.every - r.loyalty.stamps} ${t("more for a free one")}`}`) : "",
