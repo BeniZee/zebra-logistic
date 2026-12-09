@@ -488,6 +488,9 @@ a.btn.ghost { border: 1px solid var(--line); }
 .order-pill.adding:disabled { opacity: .95; }
 .menu-desc { font-style: italic; }
 
+.photo-count { position: absolute; right: .45rem; bottom: .45rem; background: rgba(0,0,0,.65); color: #fff; font-size: .8rem; font-weight: 700;
+  padding: .15rem .5rem; border-radius: 999px; cursor: pointer; }
+
 
   #app-pos .pos { display: grid; grid-template-columns: 1fr 360px; height: calc(100vh - 52px - 58px); }
   .menu { overflow: auto; padding: .8rem 1rem 2rem; }
@@ -535,6 +538,11 @@ a.btn.ghost { border: 1px solid var(--line); }
   .lines { flex: 1 0 auto; min-height: 9.5rem; max-height: 45vh; overflow: auto; padding: .4rem 1rem; }
   .route-tag { display: inline-block; font-size: .7rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px; vertical-align: middle;
     background: var(--field); color: var(--muted); white-space: nowrap; }
+  .photo-thumbs { display: flex; gap: .35rem; flex-wrap: wrap; margin: .3rem 0; }
+  .photo-thumb { position: relative; width: 52px; height: 52px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #eee; }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-thumb .thumb-x { position: absolute; top: 1px; right: 1px; width: 20px; height: 20px; min-height: 0; padding: 0; border-radius: 50%;
+    background: rgba(0,0,0,.6); color: #fff; font-size: .8rem; line-height: 20px; border: none; }
   .photo-actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
   .photo-status { margin: .3rem 0; }
   .photo-status .tag.green { background: #e7f3ec; color: #1f4d3a; }
@@ -896,7 +904,7 @@ const localStorage = (() => { const m = new Map(); return {
 const navigator = { onLine: true };
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "6075e6a2c62a";
+const DEMO_BUILD = "874f349be72d";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -1920,6 +1928,10 @@ const DEMO = (() => {
               attachments.set(m.payload.id, { data: m.payload.data, mime: m.payload.mime || "image/jpeg" });
             } else if (m.kind === "payment.proof") {
               const pay = orders.flatMap((o) => o.payments).find((x) => x.id === m.payload.payment_id);
+              if (pay) {
+                pay.photos = pay.photos ?? (pay.proof ? [{ id: pay.proof, at: pay.created_at }] : []);
+                if (!pay.photos.some((x) => x.id === m.payload.attachment_id)) pay.photos.push({ id: m.payload.attachment_id, at: new Date().toISOString() });
+              }
               if (pay && !pay.proof) pay.proof = m.payload.attachment_id;
               else if (pay && m.payload.replace && pay.proof !== m.payload.attachment_id) {
                 if (pay.status !== "recorded") throw err(400, "VALIDATION: this payment was already checked — the photo cannot be changed");
@@ -2077,12 +2089,27 @@ const DEMO = (() => {
         c.history.unshift({ created_at: new Date().toISOString(), description: "Credit paid by " + c.name, debit: 0, credit: Number(body.amount), by_user: user.full_name });
         return { entry_id: id("je") };
       }
+      case "/api/payments/photos/stats": {
+        const ids = orders.flatMap((o) => o.payments).flatMap((p) => (p.photos ?? (p.proof ? [{ id: p.proof, at: p.created_at }] : [])));
+        const kept = ids.filter((x) => !attachments.get(x.id)?.purged_at);
+        return { kept: kept.length, cleaned: ids.length - kept.length, oldest: kept.map((x) => x.at).sort()[0] ?? null,
+          mb: Math.round(kept.reduce((n, x) => n + (attachments.get(x.id)?.data?.length ?? 0) * 0.75, 0) / 1048576 * 10) / 10 };
+      }
+      case "/api/payments/photos/clean": {
+        if (!user.roles.includes("owner")) throw err(403, "PERMISSION_DENIED: only the owner can clean the photo gallery");
+        const before = String(body?.before ?? "");
+        let n = 0;
+        for (const p of orders.flatMap((o) => o.payments)) for (const x of (p.photos ?? (p.proof ? [{ id: p.proof, at: p.created_at }] : [])))
+          if (x.at < before) { const a = attachments.get(x.id); if (a && !a.purged_at) { a.purged_at = new Date().toISOString(); a.data = ""; n++; } }
+        return { cleaned: n };
+      }
       case "/api/payments/proofs": {
         const manager = user.roles.some((r) => ["owner", "manager"].includes(r));
         const only = uid === "dev" ? url.searchParams.get("user") : manager ? null : user.id;
         const waiterF = url.searchParams.get("waiter"), statusF = url.searchParams.get("status");
         return orders.filter((o) => o.status === "paid").flatMap((o) => o.payments.filter((p) => p.kind !== "cash" && p.kind !== "credit").map((p) => ({
           payment_id: p.id, amount: p.amount, provider_reference: p.reference, verification_status: p.status, proof_attachment_id: p.proof, proof_retakes: p.retakes ?? 0,
+          photos: (p.photos ?? (p.proof ? [{ id: p.proof, at: p.created_at }] : [])).map((x) => ({ ...x, purged_at: attachments.get(x.id)?.purged_at ?? null })),
           created_at: p.created_at, account: p.account, order_no: o.order_no, table_label: o.table_label, waiter: o.waiter,
           waiter_employee_id: employees.find((e) => e.user_id === o.waiter_user)?.id, collected_by: p.collected_by, collected_user: p.collected_user })))
           .filter((p) => (!only || p.collected_user === only) && (!waiterF || p.waiter_employee_id === waiterF)
@@ -3330,7 +3357,11 @@ const AM = {
   "Day colours": "የቀን ቀለሞች",
   "Night colours": "የሌሊት ቀለሞች",
   "Cashier": "ገንዘብ ተቀባይ",
-  "Chef": "ሼፍ", "Save photo": "ፎቶውን አስቀምጥ", "Photo saved": "ፎቶው ተቀምጧል", "Photo saved ✓": "ፎቶው ተቀምጧል ✓", "Not saved yet — tap ✓ Save photo": "ገና አልተቀመጠም — ✓ ፎቶውን አስቀምጥ ይንኩ", "take it and tap ✓ Save photo": "አንስተው ✓ ፎቶውን አስቀምጥ ይንኩ", "Wrong photo? My tables → 📷 Payment photos → Take again (until the owner checks it).": "የተሳሳተ ፎቶ? የኔ ጠረጴዛዎች → 📷 የክፍያ ፎቶዎች → እንደገና አንሳ (ባለቤቱ እስኪያረጋግጥ ድረስ)።", "Checked — the photo cannot be changed": "ተረጋግጧል — ፎቶው መቀየር አይቻልም", "Photo replaced ✓ — the first photo is kept for the owner": "ፎቶው ተቀይሯል ✓ — የመጀመሪያው ፎቶ ለባለቤቱ ተቀምጧል", "Photo retaken": "ፎቶው በድጋሚ ተነስቷል", "photos": "ፎቶዎች", "photo": "ፎቶ", "bank": "ባንክ", "waiting for you to check": "እርስዎ እንዲያረጋግጡ ይጠብቃሉ", "All checked": "ሁሉም ተረጋግጧል", "Payment photo saved. The owner and manager find it in Photos (owner app) / Payment photos (manager app).": "የክፍያው ፎቶ ተቀምጧል። ባለቤቱ እና ማኔጀሩ በፎቶዎች (የባለቤት መተግበሪያ) / የክፍያ ፎቶዎች (የማኔጀር መተግበሪያ) ያገኙታል።", "To the chef (kitchen)": "ወደ ሼፍ (ኩሽና)", "To the barista": "ወደ ባሪስታ", "Waiter brings (fridge)": "አስተናጋጅ ያመጣል (ፍሪጅ)", "Tap to change who makes it": "ማን እንደሚያዘጋጀው ለመቀየር ይንኩ",
+  "Chef": "ሼፍ", "Cleaned by the owner": "በባለቤቱ ተሰርዟል", "Clean the photo gallery": "የፎቶ ማህደሩን አጽዳ", "Clean gallery": "ማህደሩን አጽዳ", "Kept": "የተቀመጡ", "oldest": "የቆየው", "Choose": "ይምረጡ",
+  "Older than 1 year": "ከ1 ዓመት በላይ የቆዩ", "Older than 2 years": "ከ2 ዓመት በላይ የቆዩ", "Older than 3 years": "ከ3 ዓመት በላይ የቆዩ", "Older than 5 years": "ከ5 ዓመት በላይ የቆዩ",
+  "Payment photos are never deleted by the app — they stay until you clean them. Keep them as long as your accountant needs them for tax.": "የክፍያ ፎቶዎች በመተግበሪያው አይሰረዙም — እርስዎ እስኪያጸዱ ድረስ ይቀመጣሉ። ለግብር ሂሳብ ሹሙ እስከሚፈልገው ጊዜ ያቆዩዋቸው።",
+  "Clean photos taken": "የሚጸዱ ፎቶዎች", "Clean all payment photos taken before": "ከዚህ ቀን በፊት የተነሱ የክፍያ ፎቶዎች ሁሉ ይጽዱ", "This cannot be undone.": "ይህ መመለስ አይቻልም።",
+  "photos cleaned": "ፎቶዎች ተሰርዘዋል", "Clean": "አጽዳ", "Photos are kept until the owner cleans the gallery.": "ፎቶዎች ባለቤቱ ማህደሩን እስኪያጸዳ ድረስ ይቀመጣሉ።", "Add another photo": "ሌላ ፎቶ ጨምር", "photo saved": "ፎቶ ተቀምጧል", "photos saved": "ፎቶዎች ተቀምጠዋል", "Remove": "አስወግድ", "Save photo": "ፎቶውን አስቀምጥ", "Photo saved": "ፎቶው ተቀምጧል", "Photo saved ✓": "ፎቶው ተቀምጧል ✓", "Not saved yet — tap ✓ Save photo": "ገና አልተቀመጠም — ✓ ፎቶውን አስቀምጥ ይንኩ", "take it and tap ✓ Save photo": "አንስተው ✓ ፎቶውን አስቀምጥ ይንኩ", "Wrong photo? My tables → 📷 Payment photos → Take again (until the owner checks it).": "የተሳሳተ ፎቶ? የኔ ጠረጴዛዎች → 📷 የክፍያ ፎቶዎች → እንደገና አንሳ (ባለቤቱ እስኪያረጋግጥ ድረስ)።", "Checked — the photo cannot be changed": "ተረጋግጧል — ፎቶው መቀየር አይቻልም", "Photo replaced ✓ — the first photo is kept for the owner": "ፎቶው ተቀይሯል ✓ — የመጀመሪያው ፎቶ ለባለቤቱ ተቀምጧል", "Photo retaken": "ፎቶው በድጋሚ ተነስቷል", "photos": "ፎቶዎች", "photo": "ፎቶ", "bank": "ባንክ", "waiting for you to check": "እርስዎ እንዲያረጋግጡ ይጠብቃሉ", "All checked": "ሁሉም ተረጋግጧል", "Payment photo saved. The owner and manager find it in Photos (owner app) / Payment photos (manager app).": "የክፍያው ፎቶ ተቀምጧል። ባለቤቱ እና ማኔጀሩ በፎቶዎች (የባለቤት መተግበሪያ) / የክፍያ ፎቶዎች (የማኔጀር መተግበሪያ) ያገኙታል።", "To the chef (kitchen)": "ወደ ሼፍ (ኩሽና)", "To the barista": "ወደ ባሪስታ", "Waiter brings (fridge)": "አስተናጋጅ ያመጣል (ፍሪጅ)", "Tap to change who makes it": "ማን እንደሚያዘጋጀው ለመቀየር ይንኩ",
   "Cleaner": "ጽዳት",
   "Security": "ጥበቃ",
   "Manager": "ሥራ አስኪያጅ",
@@ -4305,7 +4336,41 @@ const STATUS = {
   verified: ["Verified", ""], rejected: ["Not found in account", "red"], recorded: ["Waiting check", "amber"],
 };
 
-async function paymentGallery(api, state, rerender) {
+/** All photos of one payment, oldest first; a cleaned photo shows who cleaned it and when. */
+function allPhotos(api, p) {
+  const list = (p.photos ?? []).length ? p.photos : [{ id: p.proof_attachment_id }];
+  modal(`${p.account} · ${birr(p.amount)} · ${list.length} ${t(list.length === 1 ? "photo" : "photos")}`, () => h("div", { class: "all-photos" },
+    ...list.map((x, k) => h("figure", { style: "margin:0 0 .8rem" },
+      x.purged_at ? h("div", { class: "shot-img missing", style: "height:120px" }, "🗑 " + t("Cleaned by the owner") + " · " + dualDate(x.purged_at))
+        : authImage(api, x.id, { alt: "", style: "width:100%;min-height:140px;background:#eef1f4;border-radius:8px;display:block" }),
+      h("figcaption", { class: "muted", style: "font-size:.8rem" }, `${k + 1}/${list.length}${x.at ? " · " + dualDate(x.at) + " " + timeAddis(x.at) : ""}`))),
+    h("p", {}, `Ref: ${p.provider_reference ?? "—"} · ${p.waiter ?? ""} · ${dualDate(p.created_at)} ${timeAddis(p.created_at)}`)));
+}
+
+/** Owner: photos are kept until the owner cleans them. Clean the ones taken before a date. */
+async function cleanGallery(api, rerender) {
+  let st = {};
+  try { st = await api.call("/api/payments/photos/stats"); } catch {}
+  const today = new Date(Date.now() + 3 * 3600e3);
+  const ago = (y) => { const d = new Date(today); d.setUTCFullYear(d.getUTCFullYear() - y); return d.toISOString().slice(0, 10); };
+  const choice = select([["", "— " + t("Choose") + " —"], [ago(1), t("Older than 1 year")], [ago(2), t("Older than 2 years")], [ago(3), t("Older than 3 years")], [ago(5), t("Older than 5 years")]], "");
+  modal("🧹 " + t("Clean the photo gallery"), (close) => h("div", { class: "clean-gallery" },
+    h("p", {}, `${t("Kept")}: ${st.kept ?? 0} ${t("photos")} (${st.mb ?? 0} MB)` + (st.oldest ? ` · ${t("oldest")}: ${dualDate(st.oldest)}` : "")),
+    h("p", { class: "muted" }, t("Payment photos are never deleted by the app — they stay until you clean them. Keep them as long as your accountant needs them for tax.")),
+    h("label", {}, t("Clean photos taken"), " ", choice),
+    h("div", { class: "row-end", style: "margin-top:.8rem" },
+      h("button", { class: "btn ghost", onclick: () => close() }, t("Cancel")),
+      h("button", { class: "btn danger", "data-clean": "go", onclick: async () => {
+        if (!choice.value) return toast(t("Choose") + "…", "err");
+        if (!confirm(`${t("Clean all payment photos taken before")} ${dualDate(choice.value)}? ${t("This cannot be undone.")}`)) return;
+        try {
+          const r = await api.call("/api/payments/photos/clean", { before: choice.value });
+          toast(`🧹 ${r.cleaned ?? 0} ${t("photos cleaned")}`); close(); rerender();
+        } catch (e) { toast(explain(e), "err"); }
+      } }, "🧹 " + t("Clean")))));
+}
+
+async function paymentGallery(api, state, rerender, opts = {}) {
   const q = new URLSearchParams();
   if (state.day) q.set("day", state.day);
   if (state.waiter) q.set("waiter", state.waiter);
@@ -4322,7 +4387,10 @@ async function paymentGallery(api, state, rerender) {
     state.status ?? "", { onchange: (e) => { state.status = e.target.value || null; rerender(); } });
 
   return [
-    h("h2", {}, t("Payment photos")),
+    h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap" },
+      h("h2", {}, t("Payment photos")),
+      opts.canClean ? h("button", { class: "btn ghost small", "data-go": "clean", onclick: () => cleanGallery(api, rerender) }, "🧹 " + t("Clean gallery")) : ""),
+    h("div", { class: "muted", style: "font-size:.82rem;margin:-.3rem 0 .6rem" }, "🗂 " + t("Photos are kept until the owner cleans the gallery.")),
     h("div", { class: "row", style: "margin-bottom:.6rem" }, day, who, status),
     h("div", { class: "muted", style: "margin-bottom:.6rem" },
       `${list.length} Telebirr / bank payments · ${birr(total)}` + (missing ? ` · ${missing} ${t("No photo").toLowerCase()}` : "")),
@@ -4330,9 +4398,11 @@ async function paymentGallery(api, state, rerender) {
       const [label, cls] = STATUS[p.verification_status] ?? [p.verification_status, ""];
       return h("div", { class: "card shot" },
         p.proof_attachment_id
-          ? authImage(api, p.proof_attachment_id, { class: "shot-img", onclick: (e) => modal(`${p.account} · ${birr(p.amount)}`, () =>
-              h("div", {}, h("img", { src: e.target.src, style: "width:100%;border-radius:8px" }),
-                h("p", {}, `Ref: ${p.provider_reference ?? "—"} · ${p.waiter ?? ""} · ${dualDate(p.created_at)} ${timeAddis(p.created_at)}`))) })
+          ? h("div", { class: "shot-wrap", style: "position:relative" },
+              (p.photos ?? []).find((x) => x.id === p.proof_attachment_id)?.purged_at
+                ? h("div", { class: "shot-img missing", onclick: () => allPhotos(api, p) }, "🗑 " + t("Cleaned by the owner"))
+                : authImage(api, p.proof_attachment_id, { class: "shot-img", onclick: () => allPhotos(api, p) }),
+              (p.photos ?? []).length > 1 ? h("span", { class: "photo-count", onclick: () => allPhotos(api, p) }, `📷 ×${p.photos.length}`) : "")
           : h("div", { class: "shot-img missing" }, "📷 " + t("No photo")),
         h("div", { class: "shot-body" },
           h("div", { style: "display:flex;justify-content:space-between;gap:.4rem" }, h("strong", { class: "num" }, birr(p.amount)), h("span", { class: `tag ${cls}` }, t(label))),
@@ -6189,7 +6259,7 @@ function payEqually(o) {
             h("strong", {}, `${t("Person")} ${k + 1}`), sel,
             h("input", { class: "num", inputmode: "decimal", value: r.amount, oninput: (e) => { r.amount = Number(e.target.value || 0); } , onchange: draw }),
             a?.kind !== "cash" ? h("input", { placeholder: t("Reference no."), value: r.ref, oninput: (e) => { r.ref = e.target.value; } }) : "",
-            a?.kind !== "cash" ? photoButton(r.photo, (b64) => { r.photo = b64; }, { hold: r, amount: () => Number(r.amount), setRef: (x) => { if (!r.ref) { r.ref = x; draw(); } } }) : "");
+            a?.kind !== "cash" ? photoButton(r.photo, (b64, sc, all) => { r.photo = b64; r.photos = all; }, { hold: r, amount: () => Number(r.amount), setRef: (x) => { if (!r.ref) { r.ref = x; draw(); } } }) : "");
         }),
         Math.abs(sum - Number(o.total)) > 0.001 ? h("div", { class: "tag amber" }, `${t("Remaining")}: ${birr(Number(o.total) - sum)}`) : "",
         h("div", { class: "row-end" }, h("button", { class: "btn gold", "data-act": "collect-split", onclick: () => {
@@ -6199,7 +6269,7 @@ function payEqually(o) {
             if (a2.kind !== "cash" && !r.ref.trim()) return toast(`${a2.name}: ${t("Reference no.")}`, "err");
             if (a2.kind !== "cash" && !r.photo) return toast(`${a2.name}: ${t("Photo required")} 📷 — ${t("take it and tap ✓ Save photo")}`, "err"); }
           const pays = rows.filter((r) => Number(r.amount) > 0);
-          const links = pays.map((r) => (account(r.acc).kind !== "cash" ? queuePaymentPhoto(r.id, r.photo, { acting_user_id: user.id }) : null));
+          const links = pays.map((r) => (account(r.acc).kind !== "cash" ? queuePaymentPhotos(r.id, r.photos ?? [r.photo], { acting_user_id: user.id }) : null));
           outbox.enqueue("order.close", { order_id: o.id, payments: pays.map((r) => ({ id: r.id, financial_account_id: r.acc, amount: Number(r.amount),
             provider_reference: account(r.acc).kind === "cash" ? null : r.ref.trim() })) }, { acting_user_id: user.id });
           links.forEach((l) => l && l());
@@ -6221,12 +6291,12 @@ function payEqually(o) {
 function collectPayment(o) {
   const cash = catalog.payment_accounts.find((a) => a.kind === "cash");
   let acc = cash?.id;
-  let photo = null;
+  let photo = null, photos = [];
   modal(`${t("Collect payment")} — ${o.table_label ? t("Table") + " " + o.table_label : o.order_no}`, (close) => {
     const ref = h("input", { placeholder: t("Reference no.") });
     let scan = null;
-    const photoWrap = h("div", {}, photoButton(null, (b64, sc) => { photo = b64; scan = sc; },
-      { amount: () => toPay(), setRef: (r) => { if (!ref.value.trim() || ref.dataset.fromScan) { ref.value = r; ref.dataset.fromScan = "1"; } } }));
+    const photoWrap = h("div", {}, photoButton(null, (b64, sc, all) => { photo = b64; scan = sc; photos = all; },
+      { hold: {}, amount: () => toPay(), setRef: (r) => { if (!ref.value.trim() || ref.dataset.fromScan) { ref.value = r; ref.dataset.fromScan = "1"; } } }));
     let customerId = null;
     let tipAmt = 0;
     const toPay = () => Number(o.total) + tipAmt;
@@ -6264,7 +6334,7 @@ function collectPayment(o) {
       if (a.kind !== "cash" && !photo) return toast(`${a.name}: ${t("Photo required")} 📷 — ${t("take it and tap ✓ Save photo")}`, "err");
       if (a.kind !== "cash" && scan?.blocking?.length) return toast(t("This confirmation was already used. Ask the customer for the new one, or call the manager."), "err");
       const payId = uuid();
-      const link = a.kind !== "cash" ? queuePaymentPhoto(payId, photo, { acting_user_id: user.id }) : null;
+      const link = a.kind !== "cash" ? queuePaymentPhotos(payId, photos.length ? photos : [photo], { acting_user_id: user.id }) : null;
       outbox.enqueue("order.close", { order_id: o.id, payments: [{ id: payId, financial_account_id: acc, amount: Number(o.total),
         provider_reference: a.kind === "cash" ? null : ref.value.trim() }],
         ...(tipAmt > 0 ? { tip: { amount: tipAmt, financial_account_id: acc, provider_reference: a.kind === "cash" ? null : ref.value.trim() } } : {}) }, { acting_user_id: user.id });
@@ -6381,41 +6451,47 @@ function showStaffLogin() {
  *  When online, the photo is READ at once: the transaction number is filled in and
  *  problems are shown before the customer leaves. Offline, the server reads it later. */
 function photoButton(current, onPhoto, opts = {}) {
-  // Take a photo → see it → choose ✓ Save photo or 📷 Take again. Only a saved photo goes with the payment;
-  // every new sale starts with an empty photo box.
-  const preview = h("img", { class: "photo-preview", style: current ? "" : "display:none", src: current ? "data:image/jpeg;base64," + current : "" });
-  const result = opts.resultBox ?? h("div", { class: "scan-result" });   // kept across screen refreshes
-  // opts.hold (the payment row) keeps an unsaved photo when the screen is redrawn
-  const H = opts.hold ?? {};
-  let pending = H.pendingPhoto ?? null, pendingScan = H.pendingScan ?? null, saved = current ?? null;
+  // Works like a phone camera: take a picture → ✓ Save photo (or 📷 Take again) → the camera opens again
+  // for the next picture. Every saved picture goes with the payment; the first one is read (scanned).
+  // onPhoto(first, scanOfFirst, allPhotos). Every new sale starts with an empty photo box.
+  const H = opts.hold ?? {};                       // the payment row: keeps photos when the screen is redrawn
+  H.photos = H.photos ?? (current ? [current] : []);
+  let pending = H.pendingPhoto ?? null, pendingScan = H.pendingScan ?? null;
   const setPending = (b64, sc) => { pending = b64; pendingScan = sc; H.pendingPhoto = b64; H.pendingScan = sc; };
-  if (pending) { preview.src = "data:image/jpeg;base64," + pending; preview.style.display = ""; }
+  const preview = h("img", { class: "photo-preview", style: "display:none" });
+  const result = opts.resultBox ?? h("div", { class: "scan-result" });   // kept across screen refreshes
   const status = h("div", { class: "photo-status" });
+  const thumbs = h("div", { class: "photo-thumbs" });
+  const tell = () => onPhoto(H.photos[0] ?? null, H.photos.length ? H.scan0 ?? null : null, [...H.photos]);
   const saveBtn = h("button", { type: "button", class: "btn small photo-save", onclick: () => {
     if (!pending) return;
-    saved = pending; onPhoto(pending, pendingScan); setPending(null, null); draw();
-    toast("📷 " + t("Photo saved ✓"));
+    if (!H.photos.length) H.scan0 = pendingScan;
+    H.photos.push(pending); setPending(null, null); tell(); draw();
+    toast(`📷 ${t("Photo saved ✓")} (${H.photos.length})`);
+    try { cam.click(); } catch {}                  // ready for the next picture straight away
   } }, "✓ " + t("Save photo"));
   const labelText = h("span", { class: "photo-label" });
   const draw = () => {
-    const has = pending || saved;
-    labelText.textContent = t(has ? "Take again" : "Photo of payment confirmation");
+    labelText.textContent = t(pending ? "Take again" : H.photos.length ? "Add another photo" : "Photo of payment confirmation");
     saveBtn.style.display = pending ? "" : "none";
+    preview.style.display = pending ? "" : "none";
+    if (pending) preview.src = "data:image/jpeg;base64," + pending;
     status.replaceChildren(pending ? h("span", { class: "tag amber" }, t("Not saved yet — tap ✓ Save photo"))
-      : saved ? h("span", { class: "tag green" }, "✓ " + t("Photo saved")) : "");
+      : H.photos.length ? h("span", { class: "tag green" }, `✓ ${H.photos.length} ${t(H.photos.length === 1 ? "photo saved" : "photos saved")}`) : "");
+    thumbs.replaceChildren(...H.photos.map((b64, k) => h("span", { class: "photo-thumb" },
+      h("img", { src: "data:image/jpeg;base64," + b64, alt: `photo ${k + 1}` }),
+      h("button", { type: "button", class: "thumb-x", title: t("Remove"), "aria-label": t("Remove"), onclick: () => {
+        H.photos.splice(k, 1); if (k === 0) H.scan0 = null; tell(); draw(); } }, "×"))));
   };
   const picked = async (input) => {
     const f = input.files?.[0]; if (!f) return;
     input.value = "";                     // free the button at once: another photo can be taken straight away
     try {
       const b64 = await compressPhoto(f, 1400, 0.72);
-      setPending(b64, null);
-      if (saved) { saved = null; onPhoto(null, null); }   // a new photo replaces the saved one only after ✓ Save
-      preview.src = "data:image/jpeg;base64," + b64; preview.style.display = "";
-      draw();
+      setPending(b64, null); draw();
       await scanPhoto(b64, result, opts, (scan) => {
         if (pending === b64) setPending(b64, scan);
-        else if (saved === b64) onPhoto(b64, scan);
+        else if (H.photos[0] === b64) { H.scan0 = scan; tell(); }
       });
     } catch (e) { toast("Photo failed: " + explain(e), "err"); }
   };
@@ -6425,7 +6501,7 @@ function photoButton(current, onPhoto, opts = {}) {
   draw();
   return h("div", { class: "photo-btn" },
     h("div", { class: "photo-actions" }, h("label", {}, "📷 ", labelText, cam), saveBtn),
-    preview, status, result);
+    preview, status, thumbs, result);
 }
 /** Ask the server to read the photo; show the result; fill in the reference. */
 async function scanPhoto(b64, box, { amount, setRef } = {}, done = () => {}) {
@@ -6453,42 +6529,55 @@ async function scanPhoto(b64, box, { amount, setRef } = {}, done = () => {}) {
   done({ ...r, blocking: bad.filter((w) => w === "already_used" || w === "same_photo") });
 }
 /** Queue the photo and link it to the payment (works offline). */
-function queuePaymentPhoto(paymentId, b64, meta, replace = false) {
+/** Queue every saved photo of a payment; returns the function that links them once the payment exists. */
+function queuePaymentPhotos(paymentId, list, meta) {
+  const links = (list ?? []).filter(Boolean).map((b64) => queuePaymentPhoto(paymentId, b64, meta, false, true));
+  return () => links.forEach((l) => l());
+}
+function queuePaymentPhoto(paymentId, b64, meta, replace = false, add = false) {
   const attId = uuid();
   outbox.enqueue("attachment.create", { id: attId, mime: "image/jpeg", data: b64 }, meta);
-  return () => outbox.enqueue("payment.proof", { payment_id: paymentId, attachment_id: attId, ...(replace ? { replace: true } : {}) }, meta);
+  return () => outbox.enqueue("payment.proof", { payment_id: paymentId, attachment_id: attId, ...(replace ? { replace: true } : {}), ...(add ? { add: true } : {}) }, meta);
 }
 
-// Photo of a payment already collected (My tables → 📷 Payment photos). Works the same every time:
-// take a photo → ✓ Save photo or 📷 Take again → saved → ready to take again straight away.
-// A photo can be changed until the owner / manager has checked the payment; earlier photos are kept for them.
+// Photos of a payment already collected (My tables → 📷 Payment photos). Works like a phone camera:
+// take a picture → ✓ Save photo (or 📷 Take again) → the camera opens again for the next one.
+// Every saved picture is kept with the payment and shown to the owner (also after the payment was checked).
 function proofPhotoEditor(p, img) {
   const wrap = h("div", { class: "proof-editor", "data-payment": p.payment_id });
-  const locked = () => p.verification_status && p.verification_status !== "recorded";
+  const saved = (p.photos ?? []).filter((x) => !x.purged_at).map((x) => ({ id: x.id }));
+  if (!saved.length && p.proof_attachment_id) saved.push({ id: p.proof_attachment_id });
   let pending = null;
+  const thumbImg = (x) => {
+    const el = h("img", { alt: "payment photo" });
+    if (x.b64) el.src = "data:image/jpeg;base64," + x.b64;
+    else fetch("/api/attachments/" + x.id, { headers: { Authorization: "Bearer " + device.token } })
+      .then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b) el.src = URL.createObjectURL(b); }).catch(() => {});
+    return el;
+  };
   const cam = h("input", { type: "file", accept: "image/*", "data-photo": "retake", onchange: async () => {
     const f = cam.files?.[0]; cam.value = ""; if (!f) return;
     try { pending = await compressPhoto(f, 1400, 0.72); draw(); } catch (e) { toast("Photo failed: " + explain(e), "err"); }
   } });
   const save = () => {
-    const had = !!p.proof_attachment_id;
-    queuePaymentPhoto(p.payment_id, pending, { acting_user_id: user.id }, had)();
-    img.src = "data:image/jpeg;base64," + pending;
-    p.proof_attachment_id = p.proof_attachment_id ?? "pending";
+    queuePaymentPhoto(p.payment_id, pending, { acting_user_id: user.id }, false, true)();
+    if (!p.proof_attachment_id) { img.src = "data:image/jpeg;base64," + pending; p.proof_attachment_id = "pending"; }
+    saved.push({ b64: pending });
     pending = null; draw(); sync();
-    toast(had ? t("Photo replaced ✓ — the first photo is kept for the owner") : t("Photo added ✓"));
+    toast(`📷 ${t("Photo saved ✓")} (${saved.length})`);
+    try { cam.click(); } catch {}                  // ready for the next picture straight away
   };
   const draw = () => {
-    if (locked()) return wrap.replaceChildren(img, h("div", { class: "muted", style: "font-size:.78rem;padding:.3rem .6rem" }, "🔒 " + t("Checked — the photo cannot be changed")));
     const shown = pending ? h("img", { class: "shot-img", src: "data:image/jpeg;base64," + pending })
-      : p.proof_attachment_id ? img : h("div", { class: "shot-img missing" }, h("div", { class: "np-label" }, "📷 " + t("No photo")));
+      : saved.length ? img : h("div", { class: "shot-img missing" }, h("div", { class: "np-label" }, "📷 " + t("No photo")));
     wrap.replaceChildren(shown,
       h("div", { class: "photo-btn", style: "padding:.4rem .6rem 0" },
         h("div", { class: "photo-actions" },
-          h("label", {}, "📷 ", t(pending || p.proof_attachment_id ? "Take again" : "Take photo"), cam),
+          h("label", {}, "📷 ", t(pending ? "Take again" : saved.length ? "Add another photo" : "Take photo"), cam),
           pending ? h("button", { type: "button", class: "btn small photo-save", onclick: save }, "✓ " + t("Save photo")) : ""),
         h("div", { class: "photo-status" }, pending ? h("span", { class: "tag amber" }, t("Not saved yet — tap ✓ Save photo"))
-          : p.proof_attachment_id ? h("span", { class: "tag green" }, "✓ " + t("Photo saved")) : "")));
+          : saved.length ? h("span", { class: "tag green" }, `✓ ${saved.length} ${t(saved.length === 1 ? "photo saved" : "photos saved")}`) : ""),
+        saved.length > 1 ? h("div", { class: "photo-thumbs" }, ...saved.map((x) => h("span", { class: "photo-thumb" }, thumbImg(x)))) : ""));
   };
   draw();
   return wrap;
@@ -6678,7 +6767,7 @@ function completeSale() {
   const orderNo = nextOrderNo();
   const meta = { acting_user_id: user.id };
   const proofLinks = order.payments.filter((p) => p.photo && Number(p.amount) > 0 && p.account_id !== CREDIT && account(p.account_id)?.kind !== "cash")
-    .map((p) => queuePaymentPhoto(p.id, p.photo, meta));
+    .map((p) => queuePaymentPhotos(p.id, p.photos ?? [p.photo], meta));
   const branchId = device.device.branch_id ?? device.branches?.[0]?.id;
   outbox.enqueue("order.create", {
     id: order.id, branch_id: branchId, order_no: orderNo, order_type: order.type,
@@ -7041,7 +7130,7 @@ function paymentRow(p, i) {
         : h("input", { id: `ref-${i}`, placeholder: t("Reference no."), value: p.reference, oninput: (e) => { p.reference = e.target.value; p.refFromScan = false; } }),
       h("input", { inputmode: "decimal", class: "num", value: p.amount, "aria-label": t("Amount"),
         onchange: (e) => { p.amount = Number(e.target.value || 0); render(); } })),
-    acc && acc.kind !== "cash" ? photoButton(p.photo, (b64, sc) => { p.photo = b64; p.scan = sc; }, { hold: p,
+    acc && acc.kind !== "cash" ? photoButton(p.photo, (b64, sc, all) => { p.photo = b64; p.scan = sc; p.photos = all; }, { hold: p,
       amount: () => Number(p.amount), resultBox: (p.scanBox ??= h("div", { class: "scan-result" })),
       setRef: (r) => { if (!p.reference || p.refFromScan) { p.reference = r; p.refFromScan = true; const el = $(`#ref-${i}`); if (el) el.value = r; } } }) : "",
     h("div", { id: `change-${i}`, class: "muted num", style: "font-size:.85rem" },
@@ -8106,7 +8195,7 @@ async function alertsList() {
   }
 }
 
-VIEWS.photos = () => paymentGallery(api, galleryState, render);
+VIEWS.photos = () => paymentGallery(api, galleryState, render, { canClean: true });
 VIEWS.analysis = () => analysisView(api, analysisState, render);
 VIEWS.closing = () => closingReport(api, closingState, render, { canCount: true, branchId: me?.branches?.[0]?.id, back: () => { tab = "today"; render(); } });
 VIEWS.settings = async function () {
