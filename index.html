@@ -907,7 +907,7 @@ const localStorage = (() => { const m = new Map(); return {
 const navigator = { onLine: true };
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "874f349be72d";
+const DEMO_BUILD = "ae696c5063e5";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -1534,7 +1534,8 @@ const DEMO = (() => {
     closeOrder({ order_id: oid, payments: pays.map(([aid, amount, ref]) => ({ financial_account_id: aid, amount, provider_reference: ref })),
       ...(tip ? { tip: { amount: tip, financial_account_id: pays[0][0], provider_reference: pays[0][2] } } : {}) }, waiter);
     const tl = tipsLog.find((x) => x.order_id === oid); if (tl) { tl.at = at; if (!tl.kept && !tl.holder) acct(tl.fa).balance -= tl.amount; }
-    o.payments.forEach((p, i) => { if (pays[i][3]) p.proof = sampleProof(p.amount, p.reference, p.account.replace(/ (merchant|business account)$/, "")); p.created_at = at; });
+    // sample sales stay out of the photo gallery: it starts empty and only shows payments made in the demo
+    o.payments.forEach((p) => { p.sample = true; p.created_at = at; });
     o.closed_at = at;
     for (const pay of pays) if (!(acct(pay[0]).kind === "cash" && waiterOnly(waiter))) acct(pay[0]).balance -= pay[1]; // opening balances already include morning sales
     return o;
@@ -2093,7 +2094,7 @@ const DEMO = (() => {
         return { entry_id: id("je") };
       }
       case "/api/payments/photos/stats": {
-        const ids = orders.flatMap((o) => o.payments).flatMap((p) => (p.photos ?? (p.proof ? [{ id: p.proof, at: p.created_at }] : [])));
+        const ids = orders.flatMap((o) => o.payments).filter((p) => !p.sample).flatMap((p) => (p.photos ?? (p.proof ? [{ id: p.proof, at: p.created_at }] : [])));
         const kept = ids.filter((x) => !attachments.get(x.id)?.purged_at);
         return { kept: kept.length, cleaned: ids.length - kept.length, oldest: kept.map((x) => x.at).sort()[0] ?? null,
           mb: Math.round(kept.reduce((n, x) => n + (attachments.get(x.id)?.data?.length ?? 0) * 0.75, 0) / 1048576 * 10) / 10 };
@@ -2110,7 +2111,9 @@ const DEMO = (() => {
         const manager = user.roles.some((r) => ["owner", "manager"].includes(r));
         const only = uid === "dev" ? url.searchParams.get("user") : manager ? null : user.id;
         const waiterF = url.searchParams.get("waiter"), statusF = url.searchParams.get("status");
-        return orders.filter((o) => o.status === "paid").flatMap((o) => o.payments.filter((p) => p.kind !== "cash" && p.kind !== "credit").map((p) => ({
+        return orders.filter((o) => o.status === "paid").flatMap((o) => o.payments.filter((p) => p.kind !== "cash" && p.kind !== "credit" && !p.sample).map((p) => ({
+          // the demo "reads" a photo at once (the real server reads it within seconds)
+          ...(p.proof ? { scanned_at: p.created_at, scan_engine: true, scan_reference: p.reference, scan_reference_sure: true, scan_amount: p.amount, scan_flags: [] } : {}),
           payment_id: p.id, amount: p.amount, provider_reference: p.reference, verification_status: p.status, proof_attachment_id: p.proof, proof_retakes: p.retakes ?? 0,
           photos: (p.photos ?? (p.proof ? [{ id: p.proof, at: p.created_at }] : [])).map((x) => ({ ...x, purged_at: attachments.get(x.id)?.purged_at ?? null })),
           created_at: p.created_at, account: p.account, order_no: o.order_no, table_label: o.table_label, waiter: o.waiter,
@@ -3360,7 +3363,7 @@ const AM = {
   "Day colours": "የቀን ቀለሞች",
   "Night colours": "የሌሊት ቀለሞች",
   "Cashier": "ገንዘብ ተቀባይ",
-  "Chef": "ሼፍ", "Cleaned by the owner": "በባለቤቱ ተሰርዟል", "Clean the photo gallery": "የፎቶ ማህደሩን አጽዳ", "Clean gallery": "ማህደሩን አጽዳ", "Kept": "የተቀመጡ", "oldest": "የቆየው", "Choose": "ይምረጡ",
+  "Chef": "ሼፍ", "Reject": "አትቀበል", "Photo rejected — not kept": "ፎቶው ተሰርዟል — አልተቀመጠም", "Preparing the photo…": "ፎቶው እየተዘጋጀ ነው…", "Cleaned by the owner": "በባለቤቱ ተሰርዟል", "Clean the photo gallery": "የፎቶ ማህደሩን አጽዳ", "Clean gallery": "ማህደሩን አጽዳ", "Kept": "የተቀመጡ", "oldest": "የቆየው", "Choose": "ይምረጡ",
   "Older than 1 year": "ከ1 ዓመት በላይ የቆዩ", "Older than 2 years": "ከ2 ዓመት በላይ የቆዩ", "Older than 3 years": "ከ3 ዓመት በላይ የቆዩ", "Older than 5 years": "ከ5 ዓመት በላይ የቆዩ",
   "Payment photos are never deleted by the app — they stay until you clean them. Keep them as long as your accountant needs them for tax.": "የክፍያ ፎቶዎች በመተግበሪያው አይሰረዙም — እርስዎ እስኪያጸዱ ድረስ ይቀመጣሉ። ለግብር ሂሳብ ሹሙ እስከሚፈልገው ጊዜ ያቆዩዋቸው።",
   "Clean photos taken": "የሚጸዱ ፎቶዎች", "Clean all payment photos taken before": "ከዚህ ቀን በፊት የተነሱ የክፍያ ፎቶዎች ሁሉ ይጽዱ", "This cannot be undone.": "ይህ መመለስ አይቻልም።",
@@ -3948,6 +3951,20 @@ function select(options, value, attrs = {}) {
 // ---------------------------------------------------------------- photos
 /** Shrink a camera photo to ≤1600px JPEG and return base64 (no data: prefix). */
 async function compressPhoto(file, max = 1600, quality = 0.8) {
+  // Fast path: the phone decodes the picture already shrunk (a 12-megapixel photo in a fraction of a second).
+  try {
+    if (typeof createImageBitmap === "function") {
+      const probe = await createImageBitmap(file);
+      const k = Math.min(1, max / Math.max(probe.width, probe.height));
+      const w = Math.round(probe.width * k), hh = Math.round(probe.height * k);
+      probe.close?.();
+      const bmp = k < 1 ? await createImageBitmap(file, { resizeWidth: w, resizeHeight: hh, resizeQuality: "medium" }) : await createImageBitmap(file);
+      const c = Object.assign(document.createElement("canvas"), { width: bmp.width, height: bmp.height });
+      c.getContext("2d").drawImage(bmp, 0, 0);
+      bmp.close?.();
+      return c.toDataURL("image/jpeg", quality).split(",")[1];
+    }
+  } catch { /* fall back below */ }
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
@@ -6473,10 +6490,16 @@ function photoButton(current, onPhoto, opts = {}) {
     toast(`📷 ${t("Photo saved ✓")} (${H.photos.length})`);
     try { cam.click(); } catch {}                  // ready for the next picture straight away
   } }, "✓ " + t("Save photo"));
+  const rejectBtn = h("button", { type: "button", class: "btn small ghost photo-reject", onclick: () => {
+    if (!pending) return;
+    setPending(null, null); result.replaceChildren(); draw();
+    toast("✕ " + t("Photo rejected — not kept"));
+  } }, "✕ " + t("Reject"));
   const labelText = h("span", { class: "photo-label" });
   const draw = () => {
     labelText.textContent = t(pending ? "Take again" : H.photos.length ? "Add another photo" : "Photo of payment confirmation");
     saveBtn.style.display = pending ? "" : "none";
+    rejectBtn.style.display = pending ? "" : "none";
     preview.style.display = pending ? "" : "none";
     if (pending) preview.src = "data:image/jpeg;base64," + pending;
     status.replaceChildren(pending ? h("span", { class: "tag amber" }, t("Not saved yet — tap ✓ Save photo"))
@@ -6489,8 +6512,12 @@ function photoButton(current, onPhoto, opts = {}) {
   const picked = async (input) => {
     const f = input.files?.[0]; if (!f) return;
     input.value = "";                     // free the button at once: another photo can be taken straight away
+    const quick = URL.createObjectURL(f);  // show the picture at once, while it is being made smaller
+    preview.src = quick; preview.style.display = "";
+    status.replaceChildren(h("span", { class: "tag" }, "⏳ " + t("Preparing the photo…")));
     try {
       const b64 = await compressPhoto(f, 1400, 0.72);
+      URL.revokeObjectURL(quick);
       setPending(b64, null); draw();
       await scanPhoto(b64, result, opts, (scan) => {
         if (pending === b64) setPending(b64, scan);
@@ -6503,7 +6530,7 @@ function photoButton(current, onPhoto, opts = {}) {
   const cam = h("input", { type: "file", accept: "image/*", "data-photo": "camera", onchange: () => picked(cam) });
   draw();
   return h("div", { class: "photo-btn" },
-    h("div", { class: "photo-actions" }, h("label", {}, "📷 ", labelText, cam), saveBtn),
+    h("div", { class: "photo-actions" }, h("label", {}, "📷 ", labelText, cam), saveBtn, rejectBtn),
     preview, status, thumbs, result);
 }
 /** Ask the server to read the photo; show the result; fill in the reference. */
@@ -6560,7 +6587,10 @@ function proofPhotoEditor(p, img) {
   };
   const cam = h("input", { type: "file", accept: "image/*", "data-photo": "retake", onchange: async () => {
     const f = cam.files?.[0]; cam.value = ""; if (!f) return;
-    try { pending = await compressPhoto(f, 1400, 0.72); draw(); } catch (e) { toast("Photo failed: " + explain(e), "err"); }
+    const quick = URL.createObjectURL(f);
+    wrap.replaceChildren(h("img", { class: "shot-img", src: quick }), h("div", { class: "photo-status", style: "padding:.4rem .6rem" }, h("span", { class: "tag" }, "⏳ " + t("Preparing the photo…"))));
+    try { pending = await compressPhoto(f, 1400, 0.72); draw(); } catch (e) { toast("Photo failed: " + explain(e), "err"); draw(); }
+    finally { URL.revokeObjectURL(quick); }
   } });
   const save = () => {
     queuePaymentPhoto(p.payment_id, pending, { acting_user_id: user.id }, false, true)();
@@ -6577,7 +6607,9 @@ function proofPhotoEditor(p, img) {
       h("div", { class: "photo-btn", style: "padding:.4rem .6rem 0" },
         h("div", { class: "photo-actions" },
           h("label", {}, "📷 ", t(pending ? "Take again" : saved.length ? "Add another photo" : "Take photo"), cam),
-          pending ? h("button", { type: "button", class: "btn small photo-save", onclick: save }, "✓ " + t("Save photo")) : ""),
+          pending ? h("button", { type: "button", class: "btn small photo-save", onclick: save }, "✓ " + t("Save photo")) : "",
+          pending ? h("button", { type: "button", class: "btn small ghost photo-reject", onclick: () => {
+            pending = null; draw(); toast("✕ " + t("Photo rejected — not kept")); } }, "✕ " + t("Reject")) : ""),
         h("div", { class: "photo-status" }, pending ? h("span", { class: "tag amber" }, t("Not saved yet — tap ✓ Save photo"))
           : saved.length ? h("span", { class: "tag green" }, `✓ ${saved.length} ${t(saved.length === 1 ? "photo saved" : "photos saved")}`) : ""),
         saved.length > 1 ? h("div", { class: "photo-thumbs" }, ...saved.map((x) => h("span", { class: "photo-thumb" }, thumbImg(x)))) : ""));
