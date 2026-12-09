@@ -490,6 +490,7 @@ a.btn.ghost { border: 1px solid var(--line); }
 
 .photo-count { position: absolute; right: .45rem; bottom: .45rem; background: rgba(0,0,0,.65); color: #fff; font-size: .8rem; font-weight: 700;
   padding: .15rem .5rem; border-radius: 999px; cursor: pointer; }
+.plus-vat { font-size: .75em; font-weight: 600; opacity: .7; white-space: nowrap; }
 
 
   #app-pos .pos { display: grid; grid-template-columns: 1fr 360px; height: calc(100vh - 52px - 58px); }
@@ -763,6 +764,8 @@ a.btn.ghost { border: 1px solid var(--line); }
 
 /* Printed table cards (Settings → Table QR codes) */
 .qr-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+
+.gm-vat { font-size: .78em; font-weight: 600; opacity: .75; white-space: nowrap; }
 
 #view-guest.active { display:flex; justify-content:center; padding:1.2rem; gap:2rem; align-items:flex-start; flex-wrap:wrap; }
 #app-menu { min-height:100%; }
@@ -7033,7 +7036,7 @@ function render() {
         h("div", {}, h("div", { style: "font-weight:600" },
             hasPhotos ? "" : h("span", { style: "margin-right:.3rem" }, categoryIcon((cats.find((c) => c.id === p.category_id) ?? {}).name, p.name)), pick(p)),
           h("div", { class: "am" }, p.name_am && pick(p) !== p.name_am ? p.name_am : "")),
-        h("div", { class: "price num" }, birr(p.price))))));
+        h("div", { class: "price num" }, birr(p.price), vatOnTop() ? h("span", { class: "plus-vat" }, " + " + t("VAT")) : "")))));
 
   const types = [["dine_in", "Dine in"], ["takeaway", "Takeaway"], ["delivery", "Delivery"]];
   const cart = h("div", { class: "cart" },
@@ -8373,8 +8376,9 @@ const SETTINGS = {
       qrCard(tables)];
   },
   async menu() {
-    const m = await api.call("/api/menu/admin");
+    const [m, biz] = await Promise.all([api.call("/api/menu/admin"), api.call("/api/business").catch(() => ({}))]);
     const cats = m.categories ?? [];
+    const plusVat = biz.prices_include_tax === false ? " + " + t("VAT") : "";
     return [optionsCard(m), await loyaltyCard(m),
       h("div", { class: "row-end", style: "margin-top:0" }, h("button", { class: "btn small add-item", onclick: () => editProduct(null, m) }, "+ " + t("Add item"))),
       ...cats.map((c) => h("div", { class: "card", style: "margin-bottom:.7rem" }, categoryHeader(c),
@@ -8383,7 +8387,7 @@ const SETTINGS = {
           h("div", { style: "flex:1" }, h("span", { style: p.is_active ? "" : "text-decoration:line-through;color:var(--muted)" }, pick(p)),
             p.description ? h("div", { class: "sub menu-desc" }, p.description) : "",
             h("div", { class: "sub" }, `cost ${num(p.ingredient_cost)} · margin ${p.margin_pct ?? "—"}%`)),
-          h("strong", { class: "num" }, birr(p.price))))))];
+          h("strong", { class: "num" }, birr(p.price), plusVat ? h("small", { class: "plus-vat" }, plusVat) : "")))))];
   },
   async staffs() {
     const [list, code] = await Promise.all([api.call("/api/staff"), api.call("/api/staff/join-code")]);
@@ -9426,7 +9430,7 @@ function render() {
           h("h3", {}, pick(p)),
           getLang() === "en" && p.name_am ? h("div", { class: "gm-am" }, p.name_am) : getLang() === "am" && p.name_am ? h("div", { class: "gm-am" }, p.name) : "",
           p.description ? h("p", { class: "gm-desc" }, p.description) : "",
-          h("div", { class: "gm-price" }, birr(p.price)))))),
+          h("div", { class: "gm-price" }, birr(p.price), b.prices_include_tax === false ? h("span", { class: "gm-vat" }, " + " + t("VAT")) : ""))))),
       opts.length ? h("p", { class: "gm-extras" }, h("b", {}, t("Extras") + ": "),
         opts.map((o) => `${pick(o)}${Number(o.price_change) ? ` +${birr(o.price_change)}` : ""}`).join(" · ")) : "");
   });
