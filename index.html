@@ -553,6 +553,10 @@ a.btn.ghost { border: 1px solid var(--line); }
   .cam-overlay.review .cam-still { display: block; }
   .cam-msg { position: absolute; left: 1rem; right: 1rem; text-align: center; font-weight: 600; }
   .cam-msg:empty { display: none; }
+  .cam-choices { display: flex; gap: .6rem; justify-content: center; margin: .8rem 0 .2rem; flex-wrap: wrap; }
+  .cam-choices .btn { font-size: 1.05rem; padding: .8rem 1.1rem; min-height: 48px; }
+  .cam-choices .cam-gallery { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.4); }
+  .cam-video { background: #000; }
   .cam-help { font-weight: 400; font-size: .9rem; opacity: .85; margin-top: .4rem; }
   .cam-bar { display: flex; align-items: center; justify-content: space-around; padding: 1rem .8rem calc(1rem + env(safe-area-inset-bottom)); background: rgba(0,0,0,.6); gap: .8rem; }
   .cam-overlay .review-only { display: none; }
@@ -867,7 +871,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me">👤 Staff phone</button>
     <button data-view="guest">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.35 · 3ead4</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.35 · 4ba59</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -948,7 +952,7 @@ const navigator = new Proxy({ onLine: true }, {
 });
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "3ead4ed5443b";
+const DEMO_BUILD = "4ba59fd9c4df";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -3436,7 +3440,9 @@ const AM = {
   "Day colours": "የቀን ቀለሞች",
   "Night colours": "የሌሊት ቀለሞች",
   "Cashier": "ገንዘብ ተቀባይ",
-  "Chef": "ሼፍ", "No payments on this day yet. Every payment shows here — tap 📷 to add photos.": "በዚህ ቀን እስካሁን ክፍያ የለም። ክፍያ ሁሉ እዚህ ይታያል — ፎቶ ለመጨመር 📷 ይንኩ።", "Add photo": "ፎቶ ጨምር", "You took a photo — tap ✓ Save photo or ✕ Reject first.": "ፎቶ አንስተዋል — መጀመሪያ ✓ ፎቶውን አስቀምጥ ወይም ✕ አትቀበል ይንኩ።", "Keep this photo?": "ይህን ፎቶ ላስቀምጠው?", "See photos": "ፎቶዎቹን እይ", "payment": "ክፍያ", "payments": "ክፍያዎች", "Add photo (optional)": "ፎቶ ጨምር (በፈቃድ)", "No payments yet today. Every payment you collect shows here — tap 📷 to add photos.": "ዛሬ እስካሁን ክፍያ የለም። የሚሰበስቡት ክፍያ ሁሉ እዚህ ይታያል — ፎቶ ለመጨመር 📷 ይንኩ።", "Live camera": "ቀጥታ ካሜራ", "Starting the camera…": "ካሜራው እየተከፈተ ነው…", "The camera is blocked or not available.": "ካሜራው ተዘግቷል ወይም የለም።", "Allow the camera: tap 🔒 next to the web address → Permissions → Camera → Allow. Or use 🖼 Gallery to pick a photo or screenshot.": "ካሜራውን ይፍቀዱ፦ ከድረ-ገጹ አድራሻ አጠገብ 🔒 ይንኩ → ፈቃዶች → ካሜራ → ፍቀድ። ወይም ፎቶ ወይም ስክሪንሾት ለመምረጥ 🖼 ከፎቶዎች ይጠቀሙ።", "Done": "ጨርሻለሁ", "Take photo": "ፎቶ አንሳ", "No open orders. Orders you send show here until they are paid.": "ክፍት ትዕዛዝ የለም። የላኳቸው ትዕዛዞች እስኪከፈሉ ድረስ እዚህ ይታያሉ።", "No payment photos yet. Telebirr / bank payments you collect show here with their photos.": "እስካሁን የክፍያ ፎቶ የለም። የሚሰበስቡት የቴሌብር / ባንክ ክፍያ ከፎቶው ጋር እዚህ ይታያል።", "Total (incl. VAT)": "ጠቅላላ (ተ.እ.ታ ጨምሮ)", "To pay with tip": "ከጉርሻ ጋር የሚከፈል", "Suggested tip (optional, not included)": "የሚመከር ጉርሻ (በፈቃድ፣ አልተጨመረም)", "Camera": "ካሜራ", "Gallery": "ከፎቶዎች", "Short by": "የጎደለው", "received": "የተቀበሉት", "to pay": "የሚከፈል", "Take the full amount, or use ✂ Split to pay the rest another way.": "ሙሉውን ይቀበሉ፣ ወይም ቀሪውን በሌላ መንገድ ለማስከፈል ✂ ክፈል ይጠቀሙ።", "Next order": "ቀጣዩ ትዕዛዝ", "open": "ክፍት", "More photos later: My tables → 📷 Payment photos → Add another photo.": "ተጨማሪ ፎቶዎች በኋላ፦ የኔ ጠረጴዛዎች → 📷 የክፍያ ፎቶዎች → ሌላ ፎቶ ጨምር።", "Reject": "አትቀበል", "Photo rejected — not kept": "ፎቶው ተሰርዟል — አልተቀመጠም", "Preparing the photo…": "ፎቶው እየተዘጋጀ ነው…", "Cleaned by the owner": "በባለቤቱ ተሰርዟል", "Clean the photo gallery": "የፎቶ ማህደሩን አጽዳ", "Clean gallery": "ማህደሩን አጽዳ", "Kept": "የተቀመጡ", "oldest": "የቆየው", "Choose": "ይምረጡ",
+  "Chef": "ሼፍ", "The live camera cannot start here — use your phone's camera:": "ቀጥታ ካሜራው እዚህ መክፈት አልቻለም — የስልክዎን ካሜራ ይጠቀሙ፦", "Phone camera": "የስልክ ካሜራ",
+  "You opened the app inside another app (Telegram, WhatsApp …). For the live camera open it in Chrome: ⋮ → Open in Chrome.": "መተግበሪያውን በሌላ መተግበሪያ ውስጥ ከፍተውታል (ቴሌግራም፣ ዋትስአፕ …)። ለቀጥታ ካሜራ በChrome ይክፈቱት፦ ⋮ → Open in Chrome።",
+  "For the live camera: tap 🔒 next to the web address → Permissions → Camera → Allow.": "ለቀጥታ ካሜራ፦ ከድረ-ገጹ አድራሻ አጠገብ 🔒 ይንኩ → ፈቃዶች → ካሜራ → ፍቀድ።", "No payments on this day yet. Every payment shows here — tap 📷 to add photos.": "በዚህ ቀን እስካሁን ክፍያ የለም። ክፍያ ሁሉ እዚህ ይታያል — ፎቶ ለመጨመር 📷 ይንኩ።", "Add photo": "ፎቶ ጨምር", "You took a photo — tap ✓ Save photo or ✕ Reject first.": "ፎቶ አንስተዋል — መጀመሪያ ✓ ፎቶውን አስቀምጥ ወይም ✕ አትቀበል ይንኩ።", "Keep this photo?": "ይህን ፎቶ ላስቀምጠው?", "See photos": "ፎቶዎቹን እይ", "payment": "ክፍያ", "payments": "ክፍያዎች", "Add photo (optional)": "ፎቶ ጨምር (በፈቃድ)", "No payments yet today. Every payment you collect shows here — tap 📷 to add photos.": "ዛሬ እስካሁን ክፍያ የለም። የሚሰበስቡት ክፍያ ሁሉ እዚህ ይታያል — ፎቶ ለመጨመር 📷 ይንኩ።", "Live camera": "ቀጥታ ካሜራ", "Starting the camera…": "ካሜራው እየተከፈተ ነው…", "The camera is blocked or not available.": "ካሜራው ተዘግቷል ወይም የለም።", "Allow the camera: tap 🔒 next to the web address → Permissions → Camera → Allow. Or use 🖼 Gallery to pick a photo or screenshot.": "ካሜራውን ይፍቀዱ፦ ከድረ-ገጹ አድራሻ አጠገብ 🔒 ይንኩ → ፈቃዶች → ካሜራ → ፍቀድ። ወይም ፎቶ ወይም ስክሪንሾት ለመምረጥ 🖼 ከፎቶዎች ይጠቀሙ።", "Done": "ጨርሻለሁ", "Take photo": "ፎቶ አንሳ", "No open orders. Orders you send show here until they are paid.": "ክፍት ትዕዛዝ የለም። የላኳቸው ትዕዛዞች እስኪከፈሉ ድረስ እዚህ ይታያሉ።", "No payment photos yet. Telebirr / bank payments you collect show here with their photos.": "እስካሁን የክፍያ ፎቶ የለም። የሚሰበስቡት የቴሌብር / ባንክ ክፍያ ከፎቶው ጋር እዚህ ይታያል።", "Total (incl. VAT)": "ጠቅላላ (ተ.እ.ታ ጨምሮ)", "To pay with tip": "ከጉርሻ ጋር የሚከፈል", "Suggested tip (optional, not included)": "የሚመከር ጉርሻ (በፈቃድ፣ አልተጨመረም)", "Camera": "ካሜራ", "Gallery": "ከፎቶዎች", "Short by": "የጎደለው", "received": "የተቀበሉት", "to pay": "የሚከፈል", "Take the full amount, or use ✂ Split to pay the rest another way.": "ሙሉውን ይቀበሉ፣ ወይም ቀሪውን በሌላ መንገድ ለማስከፈል ✂ ክፈል ይጠቀሙ።", "Next order": "ቀጣዩ ትዕዛዝ", "open": "ክፍት", "More photos later: My tables → 📷 Payment photos → Add another photo.": "ተጨማሪ ፎቶዎች በኋላ፦ የኔ ጠረጴዛዎች → 📷 የክፍያ ፎቶዎች → ሌላ ፎቶ ጨምር።", "Reject": "አትቀበል", "Photo rejected — not kept": "ፎቶው ተሰርዟል — አልተቀመጠም", "Preparing the photo…": "ፎቶው እየተዘጋጀ ነው…", "Cleaned by the owner": "በባለቤቱ ተሰርዟል", "Clean the photo gallery": "የፎቶ ማህደሩን አጽዳ", "Clean gallery": "ማህደሩን አጽዳ", "Kept": "የተቀመጡ", "oldest": "የቆየው", "Choose": "ይምረጡ",
   "Older than 1 year": "ከ1 ዓመት በላይ የቆዩ", "Older than 2 years": "ከ2 ዓመት በላይ የቆዩ", "Older than 3 years": "ከ3 ዓመት በላይ የቆዩ", "Older than 5 years": "ከ5 ዓመት በላይ የቆዩ",
   "Payment photos are never deleted by the app — they stay until you clean them. Keep them as long as your accountant needs them for tax.": "የክፍያ ፎቶዎች በመተግበሪያው አይሰረዙም — እርስዎ እስኪያጸዱ ድረስ ይቀመጣሉ። ለግብር ሂሳብ ሹሙ እስከሚፈልገው ጊዜ ያቆዩዋቸው።",
   "Clean photos taken": "የሚጸዱ ፎቶዎች", "Clean all payment photos taken before": "ከዚህ ቀን በፊት የተነሱ የክፍያ ፎቶዎች ሁሉ ይጽዱ", "This cannot be undone.": "ይህ መመለስ አይቻልም።",
@@ -6664,12 +6670,17 @@ function photoButton(current, onPhoto, opts = {}) {
   return h("div", { class: "photo-btn" },
     h("div", { class: "photo-actions" }, h("label", { class: "cam-label" }, "📷 ", labelText, cam),
       h("label", { class: "alt gal-label" }, "🖼 ", t("Gallery"), gal),
-      navigator.mediaDevices?.getUserMedia ? h("button", { type: "button", class: "btn small ghost live-cam", onclick: openCam }, "🎥 " + t("Live camera")) : ""),
+      liveCamOK() ? h("button", { type: "button", class: "btn small ghost live-cam", onclick: openCam }, "🎥 " + t("Live camera")) : ""),
     // before saving: the photo big, with ✓ Save photo / ✕ Reject right under it
     h("div", { class: "photo-review" }, h("div", { class: "photo-review-q" }, t("Keep this photo?")),
       h("div", { class: "photo-review-btns" }, rejectBtn, saveBtn), preview),
     status, thumbs, result);
 }
+// Opened inside another app's built-in browser (Telegram, WhatsApp, Facebook, Instagram …)? Those usually block
+// the live camera; the phone's own camera (file input) still works there.
+const IN_APP_BROWSER = /Telegram|WhatsApp|FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent ?? "");
+const liveCamOK = () => !!navigator.mediaDevices?.getUserMedia && !IN_APP_BROWSER;
+
 // ---------------------------------------------------------------- in-app camera (like WhatsApp / Telebirr)
 // Live camera inside the app: big shutter → the photo shows → ✓ Save photo or ✕ Reject → back to the live
 // camera for the next photo; Done closes it. Every saved photo goes to onPhoto(base64 jpeg).
@@ -6677,7 +6688,8 @@ function photoButton(current, onPhoto, opts = {}) {
 function openCamera(onPhoto, opts = {}) {
   if (!navigator.mediaDevices?.getUserMedia) return false;
   let stream = null, shot = null, saved = 0;
-  const video = h("video", { class: "cam-video", autoplay: true, playsinline: true });
+  const video = h("video", { class: "cam-video", autoplay: true, playsinline: true, poster: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" });
+  video.style.visibility = "hidden";            // no empty player / play symbol until the camera really runs
   video.muted = true; video.setAttribute("playsinline", ""); video.setAttribute("muted", "");
   const still = h("img", { class: "cam-still", alt: "" });
   const msg = h("div", { class: "cam-msg" });
@@ -6704,7 +6716,11 @@ function openCamera(onPhoto, opts = {}) {
     const f = gal.files?.[0]; gal.value = ""; if (!f) return;
     try { shot = await compressPhoto(f, 1400, 0.72); show(); } catch (e) { toast("Photo failed: " + explain(e), "err"); }
   } });
-  const overlay = h("div", { class: "cam-overlay", role: "dialog", "aria-label": t("Camera") },
+  const phoneCam = h("input", { type: "file", accept: "image/*", capture: "environment", "data-photo": "cam-phone", style: "display:none", onchange: async () => {
+    const f = phoneCam.files?.[0]; phoneCam.value = ""; if (!f) return;
+    try { shot = await compressPhoto(f, 1400, 0.72); show(); } catch (e) { toast("Photo failed: " + explain(e), "err"); }
+  } });
+  const overlay = h("div", { class: "cam-overlay", role: "dialog", "aria-label": t("Camera") }, phoneCam,
     h("div", { class: "cam-top" }, h("span", { class: "cam-title" }, opts.title ?? "📷 " + t("Photo of payment confirmation")), count,
       h("button", { class: "cam-x", "aria-label": t("Close"), onclick: close }, "×")),
     h("div", { class: "cam-stage" }, video, still, msg),
@@ -6721,12 +6737,17 @@ function openCamera(onPhoto, opts = {}) {
   msg.textContent = t("Starting the camera…");
   navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
     .then((st) => { stream = st; video.srcObject = st; return video.play().catch(() => {}); })
-    .then(() => { msg.textContent = ""; })
+    .then(() => { msg.textContent = ""; video.style.visibility = ""; })
     .catch((e) => {
       overlay.classList.add("no-cam");
-      msg.replaceChildren(h("div", {}, "📷 " + t("The camera is blocked or not available.")),
-        h("div", { class: "cam-help" }, t("Allow the camera: tap 🔒 next to the web address → Permissions → Camera → Allow. Or use 🖼 Gallery to pick a photo or screenshot.")),
-        h("button", { class: "btn small", style: "margin-top:.6rem", onclick: () => gal.click() }, "🖼 " + t("Gallery")));
+      msg.replaceChildren(
+        h("div", {}, "📷 " + t("The live camera cannot start here — use your phone's camera:")),
+        h("div", { class: "cam-choices" },
+          h("button", { class: "btn cam-phone", onclick: () => phoneCam.click() }, "📷 " + t("Phone camera")),
+          h("button", { class: "btn ghost cam-gallery", onclick: () => gal.click() }, "🖼 " + t("Gallery"))),
+        h("div", { class: "cam-help" }, IN_APP_BROWSER
+          ? t("You opened the app inside another app (Telegram, WhatsApp …). For the live camera open it in Chrome: ⋮ → Open in Chrome.")
+          : t("For the live camera: tap 🔒 next to the web address → Permissions → Camera → Allow.")));
       console.warn("camera", e?.name);
     });
   return true;
@@ -6807,7 +6828,7 @@ function proofPhotoEditor(p, img) {
       h("div", { class: "photo-btn", style: "padding:.4rem .6rem 0" },
         h("div", { class: "photo-actions" },
           h("label", { class: "cam-label" }, "📷 ", t(pending ? "Take again" : saved.length ? "Add another photo" : "Take photo"), cam),
-          navigator.mediaDevices?.getUserMedia && !pending ? h("button", { type: "button", class: "btn small ghost live-cam", onclick: openCam }, "🎥 " + t("Live camera")) : "",
+          liveCamOK() && !pending ? h("button", { type: "button", class: "btn small ghost live-cam", onclick: openCam }, "🎥 " + t("Live camera")) : "",
           h("label", { class: "alt gal-label" }, "🖼 ", t("Gallery"), gal),
           pending ? h("button", { type: "button", class: "btn small photo-save", onclick: save }, "✓ " + t("Save photo")) : "",
           pending ? h("button", { type: "button", class: "btn small ghost photo-reject", onclick: () => {
