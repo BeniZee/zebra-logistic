@@ -876,7 +876,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me">👤 Staff phone</button>
     <button data-view="guest">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.37 · d76d2</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.37 · ac660</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -957,7 +957,7 @@ const navigator = new Proxy({ onLine: true }, {
 });
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "d76d2d27fd51";
+const DEMO_BUILD = "ac6603bad400";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -2642,6 +2642,15 @@ const DEMO = (() => {
     let m;
     if ((m = p.match(/^\/api\/attachments\/(.+)$/))) { const a = attachments.get(m[1]); return { __attachment: a?.data ?? "", __mime: a?.mime ?? "image/jpeg" }; }
     if ((m = p.match(/^\/api\/customers\/(.+)\/history$/))) return customers.find((x) => x.id === m[1])?.history ?? [];
+    if ((m = p.match(/^\/api\/users\/([^/]+)\/photo$/))) {
+      // your own photo, or (owner/manager) a team member's photo
+      const target = m[1] === "me" ? user : Object.values(users).find((u) => u.id === m[1]);
+      if (!target) throw err(404, "NOT_FOUND: person");
+      if (target !== user && !can("manager")) throw err(403, "PERMISSION_DENIED: staff.manage");
+      if (body.attachment_id && !attachments.has(body.attachment_id)) throw err(404, "NOT_FOUND: photo");
+      target.photo_attachment_id = body.attachment_id ?? null;
+      return { ok: true, photo_attachment_id: target.photo_attachment_id };
+    }
     if ((m = p.match(/^\/api\/payments\/([^/]+)\/photos$/))) {
       if (!can("manager")) throw err(403, "PERMISSION_DENIED: sales.record");
       const pay = orders.flatMap((o) => o.payments).find((x) => x.id === m[1]);
