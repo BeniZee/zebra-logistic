@@ -495,6 +495,11 @@ a.btn.ghost { border: 1px solid var(--line); }
 .plus-vat { font-size: .75em; font-weight: 600; opacity: .7; white-space: nowrap; }
 .short-cash { margin: .4rem 0; padding: .55rem .7rem; border-radius: 10px; background: #fde7e4; color: #9b2c1f; font-weight: 700; font-size: .9rem; }
 
+/* your own picture in the top bar: tap it to change your photo */
+.who-photo { position: relative; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; display: inline-flex; border-radius: 50%; -webkit-touch-callout: none; user-select: none; }
+.who-photo img { pointer-events: none; -webkit-touch-callout: none; }
+.who-cam { position: absolute; right: -5px; bottom: -5px; width: 18px; height: 18px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+
 
   #app-pos .pos { display: grid; grid-template-columns: 1fr 360px; height: calc(100vh - 52px - 58px); }
   .menu { overflow: auto; padding: .8rem 1rem 2rem; }
@@ -876,7 +881,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me">👤 Staff phone</button>
     <button data-view="guest">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.37 · ac660</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.38 · 06432</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -957,7 +962,7 @@ const navigator = new Proxy({ onLine: true }, {
 });
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "ac6603bad400";
+const DEMO_BUILD = "0643235ad9be";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -3725,7 +3730,7 @@ function avatar(person, token, size = 28) {
   return el;
 }
 /** "Waiter · Abebe Kebede" with the photo — for the top bar. */
-const APP_VERSION = "1.37";
+const APP_VERSION = "1.38";
 
 /** True when the app is shown at phone size (measured on the app's own box, so the demo's phone frame counts too). */
 const phoneSize = (el) => ((el?.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1000)) < 640);
@@ -3744,8 +3749,28 @@ function phoneMenu({ rerender, home, signOut, extra = [] }) {
 let langToggleInline = () => "";
 const setLangToggleInline = (fn) => { langToggleInline = fn; };
 
-function who(person, token, extra = "") {
-  return h("span", { class: "who" }, avatar(person, token, 36),
+function who(person, token, extra = "", mineApi = null) {
+  // mineApi: the app's Api, passed when this is the logged-in person — then tapping the picture changes your photo
+  let pic = avatar(person, token, 36);
+  if (mineApi) {
+    const btn = h("button", { type: "button", class: "who-photo", title: t("Change my photo"), "aria-label": t("Change my photo"),
+      oncontextmenu: (ev) => ev.preventDefault() }, pic, h("span", { class: "who-cam" }, "📷"));
+    const input = h("input", { type: "file", class: "my-photo-input", accept: "image/*", style: "display:none", onchange: async (e) => {
+      const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
+      try {
+        const data = await compressPhoto(f, 400, 0.8);
+        const up = await mineApi.call("/api/attachments", { mime: "image/jpeg", data });
+        await mineApi.call("/api/users/me/photo", { attachment_id: up.id });
+        if (person) person.photo_attachment_id = up.id;
+        if (mineApi.session?.user) mineApi.session.user.photo_attachment_id = up.id;
+        btn.replaceChildren(avatar(person, token, 36), h("span", { class: "who-cam" }, "📷"));
+        toast(t("Photo saved ✓"));
+      } catch (err) { toast(explain(err), "err"); }
+    } });
+    btn.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); input.click(); };
+    pic = h("span", { class: "who-pic" }, input, btn);
+  }
+  return h("span", { class: "who" }, pic,
     h("span", { class: "who-text" }, h("b", {}, person?.full_name ?? ""), h("span", {}, `${roleLabel(person?.roles)}${extra ? " · " + extra : ""}`)));
 }
 
@@ -5954,7 +5979,7 @@ function render(d) {
 
   root.replaceChildren(
     h("div", { class: "topbar" },
-      h("div", { class: "brand" }, brandMark(pick(d.business ?? {}) || brand.name), h("small", {}, who({ ...d.user, roles }, api.session?.token, dualDate()))),
+      h("div", { class: "brand" }, brandMark(pick(d.business ?? {}) || brand.name), h("small", {}, who({ ...d.user, roles }, api.session?.token, dualDate(), api))),
       h("div", { class: "spacer" }), langToggle(start),
       h("button", { onclick: () => {
         api.session = null;
@@ -7648,7 +7673,7 @@ async function render() {
   const main = h("main", {}, h("div", { class: "empty" }, "…"));
   root.replaceChildren(
     h("div", { class: "topbar" + (phoneSize(root) ? " compact" : "") },
-      h("div", { class: "brand" }, brandMark(pick(me?.business ?? {})), h("small", {}, who(me, api.session?.token, phoneSize(root) ? "" : dualDate()))),
+      h("div", { class: "brand" }, brandMark(pick(me?.business ?? {})), h("small", {}, who(me, api.session?.token, phoneSize(root) ? "" : dualDate(), api))),
       h("div", { class: "spacer" }),
       ...(phoneSize(root)
         ? [phoneMenu({ rerender: render, home: () => { window.__demoOpen("/home/"); }, signOut: () => { api.session = null; showLogin(); },
@@ -8247,7 +8272,7 @@ const history = { days: 7, category: "" };
 
 async function render() {
   const topbar = h("div", { class: "topbar" },
-    h("div", { class: "brand" }, brandMark(pick(me?.business ?? {})), h("small", {}, who(me, api.session?.token))),
+    h("div", { class: "brand" }, brandMark(pick(me?.business ?? {})), h("small", {}, who(me, api.session?.token, "", api))),
     h("div", { class: "spacer" }),
     h("button", { class: "search-btn", onclick: searchDialog, title: t("Search everything"), "aria-label": t("Search everything") }, "🔍"),
     h("button", { class: "alerts-btn", onclick: () => { tab = "alerts"; alertsTab = "alerts"; render(); }, title: t("Alerts") },
