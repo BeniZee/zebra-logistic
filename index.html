@@ -730,7 +730,10 @@ a.btn.ghost { border: 1px solid var(--line); }
   .seg3 button { flex: 1; border-radius: 0; background: var(--field); font-size: .85rem; padding: .6rem .3rem; }
   .seg3 button.active { background: var(--green); color: #fff; font-weight: 700; }
   .hello { display: flex; justify-content: flex-start; align-items: center; gap: 1rem; flex-wrap: wrap; }
-  .my-photo { position: relative; cursor: pointer; display: inline-block; }
+  .my-photo { position: relative; cursor: pointer; display: inline-block; text-align: center; -webkit-touch-callout: none; user-select: none; }
+  .my-photo img { pointer-events: none; -webkit-touch-callout: none; }
+  .my-photo > span[role=button] { position: relative; display: inline-block; }
+  .my-photo-cap { display: block; margin: .4rem auto 0; font-size: .75rem; white-space: nowrap; }
   .my-photo-edit { position: absolute; right: -4px; bottom: -4px; background: var(--paper); border: 1px solid var(--line); border-radius: 50%;
     width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: .75rem; }
   .hello h1 { margin: .2rem 0; font-size: 1.5rem; }
@@ -873,7 +876,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me">👤 Staff phone</button>
     <button data-view="guest">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.36 · 207f0</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.37 · d76d2</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -954,7 +957,7 @@ const navigator = new Proxy({ onLine: true }, {
 });
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "207f0a8e5d53";
+const DEMO_BUILD = "d76d2d27fd51";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -3713,7 +3716,7 @@ function avatar(person, token, size = 28) {
   return el;
 }
 /** "Waiter · Abebe Kebede" with the photo — for the top bar. */
-const APP_VERSION = "1.36";
+const APP_VERSION = "1.37";
 
 /** True when the app is shown at phone size (measured on the app's own box, so the demo's phone frame counts too). */
 const phoneSize = (el) => ((el?.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1000)) < 640);
@@ -5999,7 +6002,7 @@ function statCard(label, value, warn) {
 
 /** Your own photo — tap it to take or choose a new one. */
 function myPhoto(user) {
-  const input = h("input", { type: "file", accept: "image/*", capture: "user", style: "display:none", onchange: async () => {
+  const input = h("input", { type: "file", accept: "image/*", style: "display:none", onchange: async () => {
     const f = input.files?.[0]; if (!f) return;
     try {
       const data = await compressPhoto(f, 400, 0.8);
@@ -6008,8 +6011,12 @@ function myPhoto(user) {
       toast(t("Photo saved ✓")); start();
     } catch (e) { toast(explain(e), "err"); }
   } });
-  return h("label", { class: "my-photo", title: t("Change my photo") }, input, avatar(user, api.session?.token, 64),
-    h("span", { class: "my-photo-edit" }, "📷"));
+  // A real button that opens the picker itself: some phone browsers (Samsung Internet) ignore a tap on a picture inside a label.
+  const pickPhoto = (ev) => { ev.preventDefault(); input.click(); };
+  return h("div", { class: "my-photo", title: t("Change my photo") }, input,
+    h("span", { role: "button", tabindex: "0", onclick: pickPhoto, onkeydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") pickPhoto(ev); },
+      oncontextmenu: (ev) => ev.preventDefault() }, avatar(user, api.session?.token, 64), h("span", { class: "my-photo-edit" }, "📷")),
+    h("button", { type: "button", class: "btn ghost small my-photo-cap", onclick: pickPhoto }, "📷 " + t("Change my photo")));
 }
 
 })();
