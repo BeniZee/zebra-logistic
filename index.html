@@ -871,22 +871,33 @@ html, body { max-width:100%; overflow-x:hidden; }
 </head>
 <body>
 <div class="demo-bar">
-  <span class="title">BMORE COFFEE<small>live demo · sample data</small></span>
+  <span class="title" data-am="ቢሞር ቡና&lt;small&gt;የቀጥታ ማሳያ · ናሙና መረጃ&lt;/small&gt;">BMORE COFFEE<small>live demo · sample data</small></span>
   <div class="demo-tabs">
-    <button data-view="home" class="active">🔑 Login</button>
-    <button data-view="pos">🧾 Cashier POS</button>
-    <button data-view="kitchen">🍳 Kitchen</button>
-    <button data-view="manager">🗂 Manager</button>
-    <button data-view="owner">📱 Owner phone</button>
-    <button data-view="me">👤 Staff phone</button>
-    <button data-view="guest">📲 Customer menu</button>
+    <button data-view="home" class="active" data-am="🔑 መግቢያ">🔑 Login</button>
+    <button data-view="pos" data-am="🧾 ካሽ">🧾 Cashier POS</button>
+    <button data-view="kitchen" data-am="🍳 ወጥ ቤት">🍳 Kitchen</button>
+    <button data-view="manager" data-am="🗂 ሥራ አስኪያጅ">🗂 Manager</button>
+    <button data-view="owner" data-am="📱 የባለቤት ስልክ">📱 Owner phone</button>
+    <button data-view="me" data-am="👤 የሰራተኛ ስልክ">👤 Staff phone</button>
+    <button data-view="guest" data-am="📲 የደንበኛ ሜኑ">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.40 · 8e729</span> <button id="reset-btn" title="Clear what you did in the demo on this phone">↺ Start over</button> Internet <button id="net-btn" class="on">ON</button></div>
-  <div id="demo-saved">✓ Your earlier sales and photos are kept on this phone</div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.40 · f333d</span> <button id="reset-btn" title="Clear what you did in the demo on this phone" data-am="↺ እንደገና ጀምር">↺ Start over</button> <span data-am="ኢንተርኔት">Internet</span> <button id="net-btn" class="on">ON</button></div>
+  <div id="demo-saved" data-am="✓ ቀደም ያደረጓቸው ሽያጮችና ፎቶዎች በዚህ ስልክ ተቀምጠዋል">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
   <div class="phone"><div id="app-home"></div></div>
-  <div class="side-note card"><h3>One login for everyone</h3>
+  <div class="side-note card" data-am="&lt;h3&gt;ለሁሉም አንድ መግቢያ&lt;/h3&gt;
+    &lt;p&gt;በስልክና በፒን ይግቡ — እያንዳንዱ ሰው &lt;b&gt;የራሱን ዳሽቦርድ&lt;/b&gt; ብቻ ያያል፦&lt;/p&gt;
+    &lt;ul&gt;
+      &lt;li&gt;ባለቤት &lt;b&gt;0911000001&lt;/b&gt; — «ባለቤት፦ በይለፍ ቃል ግባ»ን ይንኩ፣ የይለፍ ቃል &lt;b&gt;owner-demo-2026&lt;/b&gt;&lt;/li&gt;
+      &lt;li&gt;ሥራ አስኪያጅ &lt;b&gt;0911000002&lt;/b&gt; / ፒን &lt;b&gt;2222&lt;/b&gt;&lt;/li&gt;
+      &lt;li&gt;ገንዘብ ተቀባይ &lt;b&gt;0911000003&lt;/b&gt; / &lt;b&gt;3333&lt;/b&gt;&lt;/li&gt;
+      &lt;li&gt;አስተናጋጅ &lt;b&gt;0911000006&lt;/b&gt; / &lt;b&gt;6666&lt;/b&gt;&lt;/li&gt;
+      &lt;li&gt;ባሪስታ &lt;b&gt;0911000004&lt;/b&gt; / &lt;b&gt;4444&lt;/b&gt; · ሼፍ &lt;b&gt;0911000005&lt;/b&gt; / &lt;b&gt;5555&lt;/b&gt;&lt;/li&gt;
+      &lt;li&gt;ጽዳት &lt;b&gt;0911000007&lt;/b&gt; / &lt;b&gt;7777&lt;/b&gt; · ጥበቃ &lt;b&gt;0911000008&lt;/b&gt; / &lt;b&gt;8888&lt;/b&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;p&gt;&lt;b&gt;አዲስ ሰራተኛ&lt;/b&gt;፦ በሰራተኛ ኮድ &lt;b&gt;BMORE7&lt;/b&gt; ይመዝገቡ። ባለቤቱ በየባለቤት ስልክ → ቅንብሮች → ሰራተኞች እስኪፈቅድ መግባት አይችሉም።&lt;/p&gt;
+    &lt;p class=&quot;muted&quot; style=&quot;font-size:.8rem&quot;&gt;በዚህ ማሳያ ሌሎቹ ገጾች ቀድመው ገብተዋል፤ በዳሽቦርዱ ላይ ያሉት ሳጥኖች ወደ እነሱ ይወስዱዎታል።&lt;/p&gt;"><h3>One login for everyone</h3>
     <p>Log in with a phone and PIN — each person sees only <b>their own dashboard</b>:</p>
     <ul>
       <li>Owner <b>0911000001</b> — tap "Owner: use password", password <b>owner-demo-2026</b></li>
@@ -900,27 +911,34 @@ html, body { max-width:100%; overflow-x:hidden; }
     <p class="muted" style="font-size:.8rem">In this demo the other tabs are already logged in; tiles on the dashboard jump to them.</p></div>
 </div>
 <div id="view-pos" class="view">
-  <div class="hint">Logged in as <b>Tigist Haile</b>. Tap products → <b>Send to barista / kitchen</b>. Use <b>▦ Tables</b> to pick a table. Then open <b>🍳 Kitchen</b> and tap Start → Ready; back here, <b>My tables</b> shows it is ready → <b>Collect payment</b>: Telebirr/bank needs a reference and a 📷 photo. Switch user to <b>Hiwot Tesfaye</b> (PIN 3333) to sell on <b>Credit (ዱቤ)</b>. Turn <b>Internet OFF</b> and sell again — the sale waits on the tablet, then syncs when you turn it back ON. For Telebirr/CBE type any reference number; reusing one is blocked.</div>
+  <div class="hint" data-am="እንደ &lt;b&gt;ትግስት ኃይሌ&lt;/b&gt; ገብተዋል። እቃዎችን ይንኩ → &lt;b&gt;ወደ ባሪስታ / ወጥ ቤት ላክ&lt;/b&gt;። ጠረጴዛ ለመምረጥ &lt;b&gt;▦ ጠረጴዛዎች&lt;/b&gt;ን ይጠቀሙ። ከዚያ &lt;b&gt;🍳 ወጥ ቤት&lt;/b&gt;ን ከፍተው ጀምር → ዝግጁ ይንኩ፤ እዚህ ሲመለሱ &lt;b&gt;የኔ ጠረጴዛዎች&lt;/b&gt; ዝግጁ መሆኑን ያሳያል → &lt;b&gt;ክፍያ ተቀበል&lt;/b&gt;፦ ቴሌብር/ባንክ ማጣቀሻ ቁጥርና 📷 ፎቶ ይፈልጋል። በ&lt;b&gt;ዱቤ&lt;/b&gt; ለመሸጥ ወደ &lt;b&gt;ሕይወት ተስፋዬ&lt;/b&gt; (ፒን 3333) ይቀይሩ። &lt;b&gt;ኢንተርኔቱን ያጥፉ&lt;/b&gt; እና እንደገና ይሽጡ — ሽያጩ በታብሌቱ ላይ ይጠብቃል፣ ሲያበሩት ይላካል። ለቴሌብር/ሲቢኢ ማንኛውንም ማጣቀሻ ቁጥር ያስገቡ፤ አንዱን ሁለት ጊዜ መጠቀም አይቻልም።">Logged in as <b>Tigist Haile</b>. Tap products → <b>Send to barista / kitchen</b>. Use <b>▦ Tables</b> to pick a table. Then open <b>🍳 Kitchen</b> and tap Start → Ready; back here, <b>My tables</b> shows it is ready → <b>Collect payment</b>: Telebirr/bank needs a reference and a 📷 photo. Switch user to <b>Hiwot Tesfaye</b> (PIN 3333) to sell on <b>Credit (ዱቤ)</b>. Turn <b>Internet OFF</b> and sell again — the sale waits on the tablet, then syncs when you turn it back ON. For Telebirr/CBE type any reference number; reusing one is blocked.</div>
   <div id="app-pos"></div>
 </div>
 <div id="view-kitchen" class="view">
-  <div class="hint">Each ticket shows which waiter it is for. All food goes to the <b>🍳 Kitchen</b> (chef); coffee, tea, juices and shakes go to the <b>☕ Barista</b>; soft drinks &amp; water the waiter takes from the fridge. Switch screens with the 🍳 / ☕ buttons. Tap Start → Ready — the system records who made it. Logged in as <b>Barista One</b>; to see the chef's screen tap Sign out and use cook <b>0911000005</b> / PIN <b>5555</b>.</div>
+  <div class="hint" data-am="እያንዳንዱ ትኬት የየትኛው አስተናጋጅ እንደሆነ ያሳያል። ምግብ ሁሉ ወደ &lt;b&gt;🍳 ወጥ ቤት&lt;/b&gt; (ሼፍ) ይሄዳል፤ ቡና፣ ሻይ፣ ጭማቂና ሼክ ወደ &lt;b&gt;☕ ባሪስታ&lt;/b&gt; ይሄዳሉ፤ ለስላሳና ውሃ አስተናጋጁ ከፍሪጅ ይወስዳል። ስክሪኖችን በ🍳 / ☕ ቁልፎች ይቀይሩ። ጀምር → ዝግጁ ይንኩ — ሲስተሙ ማን እንደሰራው ይመዘግባል። እንደ &lt;b&gt;ባሪስታ&lt;/b&gt; ገብተዋል፤ የሼፉን ስክሪን ለማየት ውጣ ብለው ምግብ አብሳይ &lt;b&gt;0911000005&lt;/b&gt; / ፒን &lt;b&gt;5555&lt;/b&gt; ይጠቀሙ።">Each ticket shows which waiter it is for. All food goes to the <b>🍳 Kitchen</b> (chef); coffee, tea, juices and shakes go to the <b>☕ Barista</b>; soft drinks &amp; water the waiter takes from the fridge. Switch screens with the 🍳 / ☕ buttons. Tap Start → Ready — the system records who made it. Logged in as <b>Barista One</b>; to see the chef's screen tap Sign out and use cook <b>0911000005</b> / PIN <b>5555</b>.</div>
   <div id="app-kitchen"></div>
 </div>
 <div id="view-manager" class="view">
-  <div class="hint"><b>Cash handover</b>: cash a waiter collects stays with them until the manager receives it here. <b>Customers (ዱቤ)</b>: who owes what, record repayments. The manager also records purchases (with a receipt photo), expenses, staff payments, cash shift closing, stock counts and voids. Anything above the manager's limit goes to the owner's phone.</div>
+  <div class="hint" data-am="&lt;b&gt;የገንዘብ ርክክብ&lt;/b&gt;፦ አስተናጋጅ የሰበሰበው ገንዘብ ሥራ አስኪያጁ እዚህ እስኪቀበለው ድረስ በእጁ ይቆያል። &lt;b&gt;ደንበኞች (ዱቤ)&lt;/b&gt;፦ ማን ምን ያህል እንዳለበት፣ ክፍያቸውን ይመዝግቡ። ሥራ አስኪያጁ ግዢዎችን (ከደረሰኝ ፎቶ ጋር)፣ ወጪዎችን፣ የሰራተኛ ክፍያዎችን፣ የፈረቃ መዝጊያን፣ የክምችት ቆጠራንና ስረዛዎችን ይመዘግባል። ከሥራ አስኪያጁ ገደብ በላይ የሆነ ሁሉ ወደ ባለቤቱ ስልክ ይሄዳል።"><b>Cash handover</b>: cash a waiter collects stays with them until the manager receives it here. <b>Customers (ዱቤ)</b>: who owes what, record repayments. The manager also records purchases (with a receipt photo), expenses, staff payments, cash shift closing, stock counts and voids. Anything above the manager's limit goes to the owner's phone.</div>
   <div id="app-manager"></div>
 </div>
 <div id="view-me" class="view me-view">
   <div class="phone"><div id="app-me"></div></div>
-  <div class="side-note card"><h3>Each employee's own phone</h3><ul>
+  <div class="side-note card" data-am="&lt;h3&gt;የእያንዳንዱ ሰራተኛ የራሱ ስልክ&lt;/h3&gt;&lt;ul&gt;
+    &lt;li&gt;በዚህ ወር ንግዱ የከፈለውን እያንዳንዱን ብር ያሳያል።&lt;/li&gt;
+    &lt;li&gt;&lt;b&gt;መቀበሌን አረጋግጣለሁ&lt;/b&gt;ን ይንካሉ። ባለቤቱ ማን እንዳረጋገጠና ማን እንዳላረጋገጠ ያያል።&lt;/li&gt;
+    &lt;li&gt;እዚህ እንደ &lt;b&gt;ምግብ አብሳይ&lt;/b&gt; ገብተዋል፤ የሚያረጋግጠው የትርፍ ሰዓት ክፍያ አለው።&lt;/li&gt;&lt;/ul&gt;"><h3>Each employee's own phone</h3><ul>
     <li>Shows every birr the business paid them this month.</li>
     <li>They tap <b>Confirm I received it</b> (staff phones start in Amharic: መቀበሌን አረጋግጣለሁ). The owner sees who confirmed and who didn't.</li>
     <li>Logged in here as <b>Cook One</b>, who has an overtime payment to confirm.</li></ul></div>
 </div>
 <div id="view-guest" class="view">
   <div class="phone"><div id="app-menu"></div></div>
-  <div class="side-note card"><h3>The customer scans the QR code on table 4</h3><ul>
+  <div class="side-note card" data-am="&lt;h3&gt;ደንበኛው በጠረጴዛ 4 ላይ ያለውን QR ኮድ ይቃኛል&lt;/h3&gt;&lt;ul&gt;
+    &lt;li&gt;ሜኑው በራሱ ስልክ ይከፈታል፣ ያለ መተግበሪያና ያለ መግቢያ፦ ፎቶዎች፣ ስሞች፣ ዋጋዎችና ተጨማሪዎች።&lt;/li&gt;
+    &lt;li&gt;ጥሬ እቃ ሲያልቅ (በቆጠራ ወይም በሽያጭ) እቃው በራሱ &lt;b&gt;አልቋል&lt;/b&gt; ይላል። እንደገና ማተም አያስፈልግም።&lt;/li&gt;
+    &lt;li&gt;ባለቤቱ ለእያንዳንዱ ጠረጴዛ አንድ ካርድ በ&lt;b&gt;የባለቤት ስልክ → ቅንብሮች → ጠረጴዛዎች → የQR ካርዶች አትም&lt;/b&gt; ያትማል።&lt;/li&gt;
+    &lt;li&gt;ይፋ የሆነው ሜኑው ብቻ ነው። ስልኮች፣ ደመወዝ፣ ወጪዎችና የክፍያ ፎቶዎች በጭራሽ አይታዩም።&lt;/li&gt;&lt;/ul&gt;"><h3>The customer scans the QR code on table 4</h3><ul>
     <li>The menu opens on their own phone, with no app and no login: photos, English and Amharic names, prices and extras.</li>
     <li>When an ingredient runs out (stock count or sales), the item shows <b>Sold out</b> by itself. No reprinting.</li>
     <li>The owner prints one card per table in <b>Owner phone → Settings → Tables → Print QR cards</b>.</li>
@@ -928,7 +946,23 @@ html, body { max-width:100%; overflow-x:hidden; }
 </div>
 <div id="view-owner" class="view">
   <div class="phone"><div id="app-owner"></div></div>
-  <div class="side-note card">
+  <div class="side-note card" data-am="&lt;h3&gt;ባለቤቱ ከአሜሪካ የሚያየው&lt;/h3&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;b&gt;ዳሽቦርድ&lt;/b&gt;፦ የዛሬ ሽያጭ፣ ትዕዛዞች፣ ወጪዎችና በፈረቃ ላይ ያሉ ሰራተኞች ከትናንት ጋር ሲነጻጸር፣ የሳምንቱ የሽያጭ ገበታ፣ የክምችት ማሳሰቢያ፣ ሁሉም ሂሳቦች — ወደ ታች ሲያሸብልሉ &lt;b&gt;እያንዳንዱ አስተናጋጅ&lt;/b&gt; (ትዕዛዞች፣ እቃዎች፣ የሚያስረክበው ገንዘብ፣ ቴሌብር/ባንክ፣ 📷 ፎቶዎች) እና &lt;b&gt;ባሪስታውና ሼፉ የሰሩት&lt;/b&gt;።&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;በአስተናጋጆች እጅ ያለ ገንዘብ&lt;/b&gt;፣ &lt;b&gt;ዕዳ ያለባቸው ደንበኞች&lt;/b&gt;፣ &lt;b&gt;የሰራተኛ ጉድለቶች&lt;/b&gt; እና &lt;b&gt;የተያዙ ጠረጴዛዎች&lt;/b&gt; በዳሽቦርዱ ላይ ናቸው።&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;ፎቶዎች&lt;/b&gt;፦ እያንዳንዱ የቴሌብር/የባንክ ማረጋገጫ ፎቶ በአስተናጋጁ ስም ስር። ሂሳብዎን አይተው &lt;b&gt;ተረጋግጧል&lt;/b&gt; ወይም &lt;b&gt;አልተገኘም&lt;/b&gt; ይንኩ።&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;ፈቃዶች&lt;/b&gt;፦ ምግብ አብሳዩ 3,500 ብር ቅድሚያ ጠይቋል፣ ሥራ አስኪያጁ ለገበያ 7,500 ብር ይፈልጋል። ይፍቀዱ ወይም ውድቅ ያድርጉ።&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;ሰራተኞች&lt;/b&gt;፦ እያንዳንዱ ሰው በዚህ ወር የተቀበለው። ሙሉ ታሪኩንና ማረጋገጡን ለማየት ስሙን ይንኩ።&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;የባሪስታ የግዢ ገንዘብ&lt;/b&gt;፦ 10,000 ተሰጥቷል፣ 7,800 ወጥቷል፣ 2,000 ተመልሷል፣ ስለዚህ &lt;b&gt;200 ብር ሂሳቡ አልተሰራም&lt;/b&gt;።&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;ክምችት&lt;/b&gt;፦ አቮካዶና የመውሰጃ ኩባያዎች ጥቂት ቀርተዋል።&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;ቅንብሮች&lt;/b&gt;፦ ዋጋ ይቀይሩ (ካሹ ሲታደስ ይቀየራል)፣ ሰራተኛ ከፒን ጋር ያስገቡ፣ የፈቃድ ገደቦችን፣ ቴሌግራምን ያዘጋጁ፣ የጠፋ ታብሌት ይቆልፉ።&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;ሰራተኞች → የወር መጨረሻ ደመወዝ&lt;/b&gt;፦ ደመወዝ ከቅድሚያና ከገንዘብ ጉድለት ተቀንሶ፣ ከትርፍ ሰዓት ጋር — ሁሉንም በአንድ ጊዜ ይክፈሉ።&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;ገንዘብ → ኤክሴል ለሂሳብ ባለሙያ&lt;/b&gt;፦ የወሩን ፋይል ያወርዳል (በማሳያው ናሙና ፋይል)።&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;ማሳወቂያዎች → ማን ምን ቀየረ&lt;/b&gt;፦ እያንዳንዱ የዋጋ ለውጥ፣ ስረዛ፣ የደመወዝ ለውጥና ፈቃድ፣ ማን እንዳደረገው ጋር።&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;የክፍያ ፎቶዎች በራሳቸው ይነበባሉ&lt;/b&gt; በእውነተኛው ሰርቨር ላይ (የግብይት ቁጥር፣ መጠን፣ ቀን፤ ተደጋጋሚ ወይም የቆዩ ማረጋገጫዎች ውድቅ ይደረጋሉ)። በአሳሹ ውስጥ ያለው ማሳያ ፎቶ ማንበብ አይችልም።&lt;/li&gt;
+      &lt;li&gt;ለእንግሊዝኛ &lt;b&gt;EN&lt;/b&gt;ን ይንኩ።&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;p class=&quot;muted&quot; style=&quot;font-size:.8rem&quot;&gt;ማሳያው ሙሉ በሙሉ በአሳሽዎ ውስጥ ይሰራል። ያደረጉት ነገር ↺ እንደገና ጀምር እስኪነኩ ድረስ በዚህ ስልክ ይቆያል። የማሳያ ፒኖች፦ ገንዘብ ተቀባይ 0911000003 / 3333 · ሥራ አስኪያጅ 0911000002 / 2222 · ምግብ አብሳይ 0911000005 / 5555።&lt;/p&gt;">
     <h3>What the owner sees from the US</h3>
     <ul>
       <li><b>Dashboard</b>: today's sales, orders, expenses and staff on shift with the change since yesterday, this week's sales chart, low-stock alert, every account — and scroll down for <b>each waiter</b> (orders, items, cash to hand in, Telebirr/bank, 📷 photos) and <b>what the barista and chef made</b>.</li>
@@ -948,7 +982,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <p class="muted" style="font-size:.8rem">Demo runs entirely in your browser. What you do is kept on this phone until you tap ↺ Start over. Demo PINs: cashier 0911000003 / 3333 · manager 0911000002 / 2222 · cook 0911000005 / 5555. Real version: PostgreSQL ledger, permissions and audit log on the server.</p>
   </div>
 </div>
-<div class="credit">Zebra Business · Developed by <strong>Zebra Tech</strong></div>
+<div class="credit" data-am="ዜብራ ቢዝነስ · ያዘጋጀው &lt;strong&gt;ዜብራ ቴክ&lt;/strong&gt;">Zebra Business · Developed by <strong>Zebra Tech</strong></div>
 <script>
 (() => {
 // In-memory storage for the demo (fresh start on every load).
@@ -962,7 +996,7 @@ const navigator = new Proxy({ onLine: true }, {
 });
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "8e72992c8986";
+const DEMO_BUILD = "f333dce2bfe1";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -3095,13 +3129,19 @@ function tx(s) {
   if (two) return m[1] + two[2] + m[3];
   const done = amPiece(m[2]) ?? amJoined(m[2]);
   // units change only in translated text or a bare amount ("20 pcs"), never inside a name ("Water 1 l")
-  const out = done != null || /^[≈~\-+]?\s*[\d.,]+\s?(pcs|kg|g|ml|l)$/.test(m[2]) ? amUnits(done ?? m[2]) : m[2].replace(/\bETB\b/g, "ብር");
+  let out = done != null || /^[≈~\-+]?\s*[\d.,]+\s?(pcs|kg|g|ml|l)$/.test(m[2]) ? amUnits(done ?? m[2]) : m[2].replace(/\bETB\b/g, "ብር");
+  // a person's name inside a longer text ("ያነቃው Liza · …")
+  if (PEOPLE.size && /[A-Za-z]/.test(out))
+    for (const n of [...PEOPLE].sort((a, b) => b.length - a.length))
+      if (out.includes(n)) out = out.replace(new RegExp(`(?<![A-Za-z])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z])`, "g"), amName(n));
   return m[1] + out + m[3];
 }
 /** One piece: exact, then without decoration (emoji, ✓, →, "…"), then with numbers as "#". */
 function amPiece(k) {
   if (!k) return null;
   if (AM[k]) return AM[k];
+  const person = amName(k);
+  if (person) return person;
   if (AM[k + ":"]) return AM[k + ":"].replace(/[:፦]\s*$/, "");
   const d = /^([^A-Za-z(]*)(.*?)([^A-Za-z)]*)$/s.exec(k);
   if (d && (d[1] || d[3]) && AM[d[2]]) return d[1] + AM[d[2]] + d[3];
@@ -3142,6 +3182,52 @@ function amTail(k) {
   const y = amPiece(m[1]);
   return y == null ? null : `${y} ${amUnits(m[2])}`;
 }
+/** People's names (staff, customers, suppliers) seen in server answers. In Amharic they are
+ *  written in Amharic letters ("Tigist Haile" → "ቲጊስት ሃይለ"); other English words are never spelled out. */
+const PEOPLE = new Set();
+const PERSON_KEY = /^(full_name|owner_name|employee|employee_name|waiter|waiter_name|cashier|cashier_name|staff|staff_name|person|by|by_name|actor|actor_name|user_name|customer|customer_name|supplier|supplier_name|created_by|created_by_name|approved_by|approved_by_name|paid_by|paid_by_name|activated_by|requested_by|requested_by_name|received_by|received_by_name|holder|from_name|to_name)$/;
+function learnNames(x, depth = 0) {
+  if (!x || typeof x !== "object" || depth > 6) return;
+  if (Array.isArray(x)) { for (const y of x) learnNames(y, depth + 1); return; }
+  for (const [k, v] of Object.entries(x)) {
+    if (typeof v === "string") { if (PERSON_KEY.test(k) && /[A-Za-z]/.test(v) && v.length < 60) PEOPLE.add(v.trim()); }
+    else if (v && typeof v === "object") learnNames(v, depth + 1);
+  }
+  // a customer or supplier: { name, phone } with no price
+  if (typeof x.name === "string" && "phone" in x && !("price" in x) && /[A-Za-z]/.test(x.name)) PEOPLE.add(x.name.trim());
+}
+const ETH = { h: 0x1200, l: 0x1208, m: 0x1218, r: 0x1228, s: 0x1230, sh: 0x1238, q: 0x1240, b: 0x1260, v: 0x1268, t: 0x1270, th: 0x1270,
+  ch: 0x1278, n: 0x1290, ny: 0x1298, gn: 0x1298, k: 0x12a8, kh: 0x12b8, w: 0x12c8, z: 0x12d8, zh: 0x12e0, y: 0x12e8, d: 0x12f0,
+  j: 0x1300, g: 0x1308, gh: 0x1308, ts: 0x1338, tz: 0x1338, f: 0x1348, ph: 0x1348, p: 0x1350 };
+const ORDER = { e: 0, u: 1, i: 2, a: 3, o: 6 };   // vowel → Ethiopic order (none = 5)
+/** English spelling of an Ethiopian name → Amharic letters, sound by sound. */
+function amLetters(word) {
+  const w = word.toLowerCase().replace(/ee/g, "i").replace(/oo|ou/g, "u").replace(/ck/g, "k").replace(/x/g, "ks").replace(/c(?=[eiy])/g, "s").replace(/c(?!h)/g, "k");
+  let out = "", i = 0, prevVowel = false;
+  const isV = (ch) => "aeiou".includes(ch);
+  while (i < w.length) {
+    const ch = w[i];
+    if (!/[a-z]/.test(ch)) { out += ch; i++; prevVowel = false; continue; }
+    if (isV(ch)) {
+      if (i === 0 || !/[a-z]/.test(w[i - 1])) out += String.fromCodePoint(0x12a0 + (ch === "e" ? 5 : ch === "a" ? 0 : ORDER[ch]));   // አ እ ኢ ኦ ኡ
+      else if (prevVowel) out += ch === "i" ? "ይ" : ch === "u" ? "ው" : String.fromCodePoint(0x12a0 + (ch === "e" ? 4 : ORDER[ch]));
+      else out += String.fromCodePoint(0x12a0 + ORDER[ch]);
+      prevVowel = true; i++; continue;
+    }
+    let c = ETH[w.slice(i, i + 2)] !== undefined && /[a-z]{2}/.test(w.slice(i, i + 2)) ? w.slice(i, i + 2) : ch;
+    if (c.length === 1 && ETH[c] === undefined) { i++; continue; }
+    i += c.length;
+    if (c.length === 1 && w[i] === ch) i++;          // doubled letter: written once
+    if (c === "y" && !isV(w[i] ?? "")) { out += "ይ"; prevVowel = false; continue; }
+    const v = w[i];
+    if (v && isV(v)) { out += String.fromCodePoint(ETH[c] + ORDER[v]); i++; prevVowel = true; }
+    else { out += String.fromCodePoint(ETH[c] + 5); prevVowel = false; }
+  }
+  return out;
+}
+// words in brackets ("Selam (office)") are a note, not the name: only translated, never spelled out
+const amName = (k) => (PEOPLE.has(k) ? k.replace(/\([^()]*\)|[A-Za-z]+/g, (x) => x[0] === "(" ? (amParens(x) ?? x) : AM[x] ?? amLetters(x)) : null);
+
 /** "20 pcs" → "20 ፍሬ", "540 ETB" → "540 ብር" inside any text. */
 const amUnits = (s) => s.replace(/\bETB\b/g, "ብር").replace(/(\d) (pcs|kg|g|ml|l|h)\b/g, (x, n, u) => `${n} ${UNIT_AM[u]}`);
 
@@ -4521,6 +4607,9 @@ const AM = {
   "your full name is required": "ሙሉ ስምዎ ያስፈልጋል",
   "wrong phone or PIN": "የተሳሳተ ስልክ ወይም ፒን",
   "wrong phone or password": "የተሳሳተ ስልክ ወይም የይለፍ ቃል",
+  "Bmore": "ቢሞር",
+  "BMORE": "ቢሞር",
+  "Bmore Coffee Shop": "ቢሞር ቡና ቤት",
 };
 let lang = localStorage.getItem("zb.lang") || "en";
 // ---------------------------------------------------------------- branding
@@ -4528,7 +4617,12 @@ let lang = localStorage.getItem("zb.lang") || "en";
 // at once — on login screens and offline too.
 const ls = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
              set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
-const brand = { name: ls.get("zb.business") || "", logo: ls.get("zb.logo") || "", logoDark: ls.get("zb.logoDark") || "", color: ls.get("zb.brandColor") || "", accent: ls.get("zb.brandAccent") || "" };
+const brand = {
+  nameEn: ls.get("zb.business") || "", nameAm: ls.get("zb.businessAm") || "",
+  /** The business name in the language chosen now (Amharic name if the owner typed one, else spelled in Amharic letters). */
+  get name() { return lang === "am" ? this.nameAm || (this.nameEn && t(this.nameEn)) : this.nameEn; },
+  set name(v) { this.nameEn = v; },
+  logo: ls.get("zb.logo") || "", logoDark: ls.get("zb.logoDark") || "", color: ls.get("zb.brandColor") || "", accent: ls.get("zb.brandAccent") || "" };
 
 function mix(hex, toward, amount) {
   const n = (h, i) => parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16);
@@ -4678,7 +4772,7 @@ function brandMark(fallback = brand.name, cls = "brand-logo") {
   return el;
 }
 function fillMark(el) {
-  const text = el.dataset.fallback || brand.name;
+  const text = t(el.dataset.fallback || brand.name);
   const src = logoFor(true);
   el.replaceChildren(src ? h("img", { src, alt: text, class: el.dataset.cls }) : (text || "").toUpperCase());
 }
@@ -4728,8 +4822,8 @@ async function darkLogo(src, light = "#f3ece0") {
 /** Remember the business's brand from an API answer; fetches the logo once. */
 async function setBrand(business, token) {
   if (!business) return;
-  const name = (lang === "am" && business.name_am) || business.name;
-  if (name) { brand.name = name; ls.set("zb.business", name); }
+  if (business.name) { brand.nameEn = business.name; ls.set("zb.business", business.name); }
+  if ("name_am" in business || business.name) { brand.nameAm = business.name_am || ""; ls.set("zb.businessAm", brand.nameAm || null); }
   if ("brand_color" in business) {
     brand.color = business.brand_color || ""; brand.accent = business.brand_accent || "";
     ls.set("zb.brandColor", brand.color || null); ls.set("zb.brandAccent", brand.accent || null); applyBrandColor();
@@ -4757,11 +4851,12 @@ async function setBrand(business, token) {
 }
 /** Login screens on a new device: ask the server (works only when it runs one business). */
 async function loadPublicBrand() {
-  if (brand.logo || brand.name) return false;
+  if (brand.logo || brand.nameEn) return false;
   try {
     const b = await (await fetch("/api/public/brand")).json();
     if (!b?.name) return false;
-    brand.name = (lang === "am" && b.name_am) || b.name; ls.set("zb.business", brand.name);
+    brand.nameEn = b.name; ls.set("zb.business", b.name);
+    brand.nameAm = b.name_am || ""; ls.set("zb.businessAm", brand.nameAm || null);
     brand.color = b.brand_color || ""; brand.accent = b.brand_accent || "";
     ls.set("zb.brandColor", brand.color || null); ls.set("zb.brandAccent", brand.accent || null); applyBrandColor();
     if (b.logo) { brand.logo = b.logo; ls.set("zb.logo", b.logo); }
@@ -4780,7 +4875,7 @@ function authLogo(fallback) {
   const fill = (x) => x.replaceChildren(brand.logo ? h("img", { src: logoFor(nightNow()), alt: brand.name, class: "auth-logo" }) : x._fallback());
   el._fill = fill;
   fill(el);
-  if (!brand.logo && !brand.name) loadPublicBrand().then((ok) => { if (ok) document.querySelectorAll(".auth-logo-slot").forEach(fill); });
+  if (!brand.logo && !brand.nameEn) loadPublicBrand().then((ok) => { if (ok) document.querySelectorAll(".auth-logo-slot").forEach(fill); });
   return el;
 }
 async function loadBrand(api) {
@@ -4801,7 +4896,7 @@ class Api {
     this.key = `zb.${app}.session`; this.app = app; this.offline = offline;
     this.savedAt = null;                // set when the last answer came from the phone, not the server
   }
-  get session() { try { return JSON.parse(localStorage.getItem(this.key)); } catch { return null; } }
+  get session() { try { const s = JSON.parse(localStorage.getItem(this.key)); learnNames(s); return s; } catch { return null; } }
   set session(s) {
     s ? localStorage.setItem(this.key, JSON.stringify(s)) : localStorage.removeItem(this.key);
     if (!s) this.forget();              // logging out removes the saved data from this phone
@@ -4825,7 +4920,7 @@ class Api {
     } catch (e) {
       if (timer) clearTimeout(timer);
       const saved = this.offline && get ? this.#read(path) : null;
-      if (saved) { this.#stale(saved.at); return saved.data; }
+      if (saved) { this.#stale(saved.at); learnNames(saved.data); return saved.data; }
       throw Object.assign(new Error(t("No internet connection")), { offline: true });
     }
     if (timer) clearTimeout(timer);
@@ -4836,6 +4931,7 @@ class Api {
       throw Object.assign(new Error(json.error || res.statusText), { status: res.status });
     }
     if (this.offline && get) this.#write(path, json);
+    learnNames(json);
     return json;
   }
   /** Remember the OLDEST saved copy used on this screen (reset with api.savedAt = null before drawing). */
@@ -6994,6 +7090,7 @@ const save = (k, v) => v == null ? localStorage.removeItem(k) : localStorage.set
 let device = load(K.device);     // {token, device:{id, short_code, name, branch_id}, business, branches, staff}
 let user = load(K.user);         // {id, full_name, roles, token?, offline?}
 let catalog = load(K.catalog);
+learnNames([device, user, catalog, load(K.pins, {})]);   // so staff names show in Amharic letters with no internet too
 let activeCat = null;
 let catChosen = false;              // phones: category pictures first, then the items
 if (typeof matchMedia !== "undefined") matchMedia("(max-width: 820px)").addEventListener?.("change", () => { if (catalog && user) render(); });
@@ -7045,7 +7142,7 @@ async function start() {
       save(K.device, device);
     }
     catalog = await request("/api/sales/catalog", null, device.token);
-    save(K.catalog, catalog);
+    save(K.catalog, catalog); learnNames(catalog);
     setBrand(catalog.business, device.token);
     for (const pr of catalog.products ?? []) if (pr.image_attachment_id) menuPhotoUrl(pr.image_attachment_id, device.token);
   } catch (e) {
@@ -7518,7 +7615,7 @@ function showStaffLogin() {
       user = { id: res.user.id, full_name: res.user.full_name, roles: res.user.roles, token: res.token, photo_attachment_id: res.user.photo_attachment_id ?? chosen.photo_attachment_id ?? null };
       // New shift: pick up price changes and new menu photos in the background.
       request("/api/sales/catalog", null, device.token).then((c) => {
-        catalog = c; save(K.catalog, c);
+        catalog = c; save(K.catalog, c); learnNames(c);
         for (const pr of c.products ?? []) if (pr.image_attachment_id) menuPhotoUrl(pr.image_attachment_id, device.token);
         if (user) render();
       }).catch(() => {});
@@ -7530,7 +7627,7 @@ function showStaffLogin() {
       if ((await pinVerifier(pin, saved.salt)) !== saved.hash) { pin = ""; show(); return toast("Wrong PIN", "err"); }
       user = { id: chosen.user_id, full_name: chosen.full_name, roles: chosen.roles, offline: true, photo_attachment_id: chosen.photo_attachment_id ?? null };
     }
-    save(K.user, user);
+    save(K.user, user); learnNames(user);
     boot();
   };
   const keypad = h("div", { class: "keypad" }, ...["1","2","3","4","5","6","7","8","9","⌫","0","✓"].map((k) =>
@@ -10748,21 +10845,36 @@ window.__demoOpen = (path) => {
 };
 const fitBar = () => document.documentElement.style.setProperty("--demo-bar-h", (document.querySelector(".demo-bar")?.offsetHeight ?? 52) + "px");
 addEventListener("resize", fitBar); fitBar();
+// The demo's own bar and tips follow the language too; a screen drawn in the other language is redrawn when opened.
+document.querySelectorAll("[data-am]").forEach((x) => { x.dataset.en = x.innerHTML; });
+const demoLang = () => {
+  const am = getLang() === "am";
+  document.querySelectorAll("[data-am]").forEach((x) => { const want = am ? x.dataset.am : x.dataset.en; if (x.innerHTML !== want) x.innerHTML = want; });
+  const nb = document.getElementById("net-btn");
+  if (nb) nb.textContent = am ? (DEMO.internet ? "በርቷል" : "ጠፍቷል") : DEMO.internet ? "ON" : "OFF";
+  const v = document.querySelector(".view.active");
+  const want = am ? "አማ" : "EN";
+  const btn = v && [...v.querySelectorAll(".lang-toggle button")].find((x) => x.textContent.trim() === want);
+  if (btn && !btn.classList.contains("active")) btn.click();
+};
+document.addEventListener("click", (e) => { if (e.target.closest(".lang-toggle")) setTimeout(demoLang, 0); });
+setTimeout(demoLang, 0);
 document.querySelectorAll(".demo-tabs button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".demo-tabs button").forEach((x) => x.classList.toggle("active", x === b));
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + b.dataset.view));
+  demoLang();
   window.dispatchEvent(new CustomEvent("demo:view", { detail: b.dataset.view }));
 }));
 document.querySelectorAll(".hint").forEach((x) => x.addEventListener("click", () => x.classList.toggle("open")));   // phone: tap to read the whole tip
 document.getElementById("reset-btn").addEventListener("click", async () => {
-  if (!confirm("Start the demo over? Your sales and photos in the demo will be cleared on this phone.")) return;
+  if (!confirm(getLang() === "am" ? "ማሳያውን እንደገና ይጀምሩ? በማሳያው ያደረጓቸው ሽያጮችና ፎቶዎች ከዚህ ስልክ ይጠፋሉ።" : "Start the demo over? Your sales and photos in the demo will be cleared on this phone.")) return;
   await JOURNAL.clear(); location.reload();
 });
 const net = document.getElementById("net-btn");
 net.addEventListener("click", () => {
   DEMO.setInternet(!DEMO.internet);
   navigator.onLine = DEMO.internet;
-  net.textContent = DEMO.internet ? "ON" : "OFF";
+  net.textContent = getLang() === "am" ? (DEMO.internet ? "በርቷል" : "ጠፍቷል") : DEMO.internet ? "ON" : "OFF";
   net.className = DEMO.internet ? "on" : "off";
 });
 })();
