@@ -881,7 +881,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me" data-am="👤 የሰራተኛ ስልክ">👤 Staff phone</button>
     <button data-view="guest" data-am="📲 የደንበኛ ሜኑ">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.40 · a10d1</span> <button id="reset-btn" title="Clear what you did in the demo on this phone" data-am="↺ እንደገና ጀምር">↺ Start over</button> <span data-am="ኢንተርኔት">Internet</span> <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.40 · 8b42e</span> <button id="reset-btn" title="Clear what you did in the demo on this phone" data-am="↺ እንደገና ጀምር">↺ Start over</button> <span data-am="ኢንተርኔት">Internet</span> <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved" data-am="✓ ቀደም ያደረጓቸው ሽያጮችና ፎቶዎች በዚህ ስልክ ተቀምጠዋል">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -996,7 +996,7 @@ const navigator = new Proxy({ onLine: true }, {
 });
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "a10d12495a27";
+const DEMO_BUILD = "8b42e905b3d2";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -4618,6 +4618,14 @@ const AM = {
   "Bmore": "ቢሞር",
   "BMORE": "ቢሞር",
   "Bmore Coffee Shop": "ቢሞር ቡና ቤት",
+  "optional": "ካስፈለገ ብቻ",
+  "Optional": "ካስፈለገ ብቻ",
+  "qty": "ብዛት",
+  "e.g. 2018": "ለምሳሌ 2018",
+  "T1, T2": "ጠ1፣ ጠ2",
+  "e.g. -1001234567890": "ለምሳሌ -1001234567890",
+  "e.g. የቡና ፍሬ": "ለምሳሌ የቡና ፍሬ",
+  "required": "ግዴታ",
 };
 let lang = localStorage.getItem("zb.lang") || "en";
 // ---------------------------------------------------------------- branding
