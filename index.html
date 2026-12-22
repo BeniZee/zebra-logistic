@@ -881,7 +881,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me" data-am="👤 የሰራተኛ ስልክ">👤 Staff phone</button>
     <button data-view="guest" data-am="📲 የደንበኛ ሜኑ">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.40 · 8b42e</span> <button id="reset-btn" title="Clear what you did in the demo on this phone" data-am="↺ እንደገና ጀምር">↺ Start over</button> <span data-am="ኢንተርኔት">Internet</span> <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.41 · 15a9a</span> <button id="reset-btn" title="Clear what you did in the demo on this phone" data-am="↺ እንደገና ጀምር">↺ Start over</button> <span data-am="ኢንተርኔት">Internet</span> <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved" data-am="✓ ቀደም ያደረጓቸው ሽያጮችና ፎቶዎች በዚህ ስልክ ተቀምጠዋል">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -996,7 +996,7 @@ const navigator = new Proxy({ onLine: true }, {
 });
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "8b42e905b3d2";
+const DEMO_BUILD = "15a9ac3e6908";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -4735,7 +4735,7 @@ function avatar(person, token, size = 28) {
   return el;
 }
 /** "Waiter · Abebe Kebede" with the photo — for the top bar. */
-const APP_VERSION = "1.40";
+const APP_VERSION = "1.41";
 
 /** True when the app is shown at phone size (measured on the app's own box, so the demo's phone frame counts too). */
 const phoneSize = (el) => ((el?.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1000)) < 640);
@@ -4880,11 +4880,16 @@ async function setBrand(business, token) {
   }
   if (typeof document !== "undefined") document.querySelectorAll(".brand-mark").forEach(fillMark);
 }
-/** Login screens on a new device: ask the server (works only when it runs one business). */
+/** Ask the server for the café's name, logo and colours on the login screen: when the phone has no logo
+ *  saved (a phone that saw only the name before a logo was added asks again), and once a day so a new
+ *  logo or colour shows up. */
+const brandCheckDue = () => !brand.logo || Date.now() - Number(ls.get("zb.brandCheckedAt") || 0) > 24 * 3600e3;
+/** Login screens on a new device: ask the server for the café's look. */
 async function loadPublicBrand() {
-  if (brand.logo || brand.nameEn) return false;
+  if (!brandCheckDue()) return false;
   try {
     const b = await (await fetch("/api/public/brand")).json();
+    ls.set("zb.brandCheckedAt", String(Date.now()));
     if (!b?.name) return false;
     brand.nameEn = b.name; ls.set("zb.business", b.name);
     brand.nameAm = b.name_am || ""; ls.set("zb.businessAm", brand.nameAm || null);
@@ -4908,7 +4913,7 @@ function authLogo(fallback) {
   const fill = (x) => x.replaceChildren(brand.logo ? h("img", { src: logoFor(nightNow()), alt: brand.name, class: "auth-logo" }) : x._fallback());
   el._fill = fill;
   fill(el);
-  if (!brand.logo && !brand.nameEn) loadPublicBrand().then((ok) => { if (ok) document.querySelectorAll(".auth-logo-slot").forEach(fill); });
+  if (brandCheckDue()) loadPublicBrand().then((ok) => { if (ok) document.querySelectorAll(".auth-logo-slot").forEach(fill); });
   return el;
 }
 async function loadBrand(api) {
