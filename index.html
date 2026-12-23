@@ -881,7 +881,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me" data-am="👤 የሰራተኛ ስልክ">👤 Staff phone</button>
     <button data-view="guest" data-am="📲 የደንበኛ ሜኑ">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.42 · 55ab7</span> <button id="reset-btn" title="Clear what you did in the demo on this phone" data-am="↺ እንደገና ጀምር">↺ Start over</button> <span data-am="ኢንተርኔት">Internet</span> <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.43 · c3073</span> <button id="reset-btn" title="Clear what you did in the demo on this phone" data-am="↺ እንደገና ጀምር">↺ Start over</button> <span data-am="ኢንተርኔት">Internet</span> <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved" data-am="✓ ቀደም ያደረጓቸው ሽያጮችና ፎቶዎች በዚህ ስልክ ተቀምጠዋል">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -996,7 +996,7 @@ const navigator = new Proxy({ onLine: true }, {
 });
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "55ab70905d20";
+const DEMO_BUILD = "c3073625ef73";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -1986,17 +1986,32 @@ const DEMO = (() => {
       losses: { waste: Math.round(cur.revenue * 0.004), free_items: 0, staff_meals: Math.round(cur.revenue * 0.003), count_differences: 0 },
       voids: { count: Math.round(cur.orders * 0.004), amount: Math.round(cur.revenue * 0.003) }, discounts: 0 };
   }
+  // Same rule as the server: 5 wrong tries for one phone → closed for 30 minutes.
+  const tries = {};
+  function lockCheck(phone) {
+    const t = tries[phone];
+    if (t?.until > Date.now()) throw err(429, `TOO_MANY_ATTEMPTS: too many wrong tries · try again in ${Math.max(1, Math.ceil((t.until - Date.now()) / 60000))} min`);
+  }
+  function wrongTry(phone) {
+    const t = tries[phone] = tries[phone] ?? { n: 0 };
+    t.n += 1;
+    if (t.n >= 5) { t.n = 0; t.until = Date.now() + 30 * 60000; throw err(429, "TOO_MANY_ATTEMPTS: 5 wrong tries · closed for 30 minutes"); }
+    const left = 5 - t.n;
+    return left <= 2 ? ` · ${left} ${left === 1 ? "try" : "tries"} left` : "";
+  }
   async function handle(path, body, session) {
     await new Promise((r) => setTimeout(r, 120));
     if (!internet) throw new TypeError("Failed to fetch (demo: internet is off)");
     const url = new URL(path, "http://demo");
     const p = url.pathname;
     if (p === "/api/auth/pin" || p === "/api/auth/password") {
+      lockCheck(body.phone);
       const u = users[body.phone];
       const ok = u && (p.endsWith("pin") ? u.pin === body.pin : u.password === body.password);
       if (ok && u.pending) throw err(403, "PENDING_APPROVAL: your sign-up is waiting for the owner's approval");
       if (!ok) { if (u) audit(u.full_name, "sign-in", "Wrong " + (p.endsWith("pin") ? "PIN" : "PASSWORD"), true, 0, body.device || u.device);
-                 throw err(401, "LOGIN_FAILED: wrong phone or " + (p.endsWith("pin") ? "PIN" : "password")); }
+                 throw err(401, "LOGIN_FAILED: wrong phone or " + (p.endsWith("pin") ? "PIN" : "password") + wrongTry(body.phone)); }
+      delete tries[body.phone];
       u.last_login_at = new Date().toISOString();
       audit(u.full_name, "sign-in", p.endsWith("pin") ? "Signed in" : "Signed in (password)", false, 0, body.device || u.device);
       return { token: u.id + "|" + (body.device || u.device), user: { id: u.id, full_name: u.full_name, roles: u.roles, photo_attachment_id: u.photo_attachment_id ?? null } };
@@ -2749,7 +2764,9 @@ const DEMO = (() => {
       }
       case "/api/me/secret": {
         const u = userById(uid);
-        if (!u || !body?.current || (body.current !== u.pin && body.current !== u.password)) throw err(403, "PERMISSION_DENIED: your current PIN or password is wrong");
+        const ph = phoneOf(uid); lockCheck(ph);
+        if (!u || !body?.current || (body.current !== u.pin && body.current !== u.password)) throw err(403, "PERMISSION_DENIED: your current PIN or password is wrong" + wrongTry(ph));
+        delete tries[ph];
         if (body.kind === "pin") { if (!/^[0-9]{4,6}$/.test(body.new ?? "")) throw err(400, "VALIDATION: PIN must be 4–6 digits"); u.pin = body.new; }
         else if (body.kind === "password") {
           if (!u.roles.includes("owner")) throw err(403, "PERMISSION_DENIED: only the owner logs in with a password");
@@ -4656,6 +4673,14 @@ const AM = {
   "your current PIN or password is wrong": "የአሁኑ ፒንዎ ወይም የይለፍ ቃልዎ ትክክል አይደለም",
   "only the owner logs in with a password": "በይለፍ ቃል የሚገባው ባለቤቱ ብቻ ነው",
   "choose PIN or password": "ፒን ወይም የይለፍ ቃል ይምረጡ",
+  // 30-minute lock after 5 wrong tries
+  "too many wrong tries": "በጣም ብዙ የተሳሳቱ ሙከራዎች",
+  "try again in # min": "ከ# ደቂቃ በኋላ እንደገና ይሞክሩ",
+  "5 wrong tries": "5 የተሳሳቱ ሙከራዎች",
+  "closed for 30 minutes": "ለ30 ደቂቃ ተዘግቷል",
+  "# tries left": "# ሙከራ ቀርቷል",
+  "# try left": "# ሙከራ ብቻ ቀርቷል",
+  "After 5 wrong tries, sign-in closes for 30 minutes.": "ከ5 የተሳሳቱ ሙከራዎች በኋላ መግቢያው ለ30 ደቂቃ ይዘጋል።",
 };
 let lang = localStorage.getItem("zb.lang") || "en";
 // ---------------------------------------------------------------- branding
@@ -4765,7 +4790,7 @@ function avatar(person, token, size = 28) {
   return el;
 }
 /** "Waiter · Abebe Kebede" with the photo — for the top bar. */
-const APP_VERSION = "1.42";
+const APP_VERSION = "1.43";
 
 /** True when the app is shown at phone size (measured on the app's own box, so the demo's phone frame counts too). */
 const phoneSize = (el) => ((el?.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1000)) < 640);
@@ -6965,6 +6990,7 @@ function forgotHelp() {
     h("p", {}, t("Log in with your PIN instead (tap Use PIN instead). Then, on your home screen, tap 🔑 Change my PIN / password.")),
     h("h3", {}, "🆘 " + t("Owner: forgot both")),
     h("p", {}, t("Call Zebra Tech. After checking it is really you, they give you a temporary password by phone. Change it right after you log in.")),
+    h("p", { class: "muted" }, "🔒 " + t("After 5 wrong tries, sign-in closes for 30 minutes.")),
     h("div", { class: "row-end" }, h("button", { class: "btn", onclick: () => close() }, t("OK")))));
 }
 
