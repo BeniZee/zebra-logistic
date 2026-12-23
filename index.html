@@ -881,7 +881,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me" data-am="👤 የሰራተኛ ስልክ">👤 Staff phone</button>
     <button data-view="guest" data-am="📲 የደንበኛ ሜኑ">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.41 · 15a9a</span> <button id="reset-btn" title="Clear what you did in the demo on this phone" data-am="↺ እንደገና ጀምር">↺ Start over</button> <span data-am="ኢንተርኔት">Internet</span> <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.42 · 55ab7</span> <button id="reset-btn" title="Clear what you did in the demo on this phone" data-am="↺ እንደገና ጀምር">↺ Start over</button> <span data-am="ኢንተርኔት">Internet</span> <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved" data-am="✓ ቀደም ያደረጓቸው ሽያጮችና ፎቶዎች በዚህ ስልክ ተቀምጠዋል">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -996,7 +996,7 @@ const navigator = new Proxy({ onLine: true }, {
 });
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "15a9ac3e6908";
+const DEMO_BUILD = "55ab70905d20";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -2746,6 +2746,17 @@ const DEMO = (() => {
         Object.assign(pr, { name: body.name, name_am: body.name_am, price: Number(body.price), category_id: body.category_id, is_active: body.is_active,
           recipe: Object.fromEntries((body.recipe ?? []).map((l) => [l.item_id, Number(l.qty)])) });
         return { id: pr.id };
+      }
+      case "/api/me/secret": {
+        const u = userById(uid);
+        if (!u || !body?.current || (body.current !== u.pin && body.current !== u.password)) throw err(403, "PERMISSION_DENIED: your current PIN or password is wrong");
+        if (body.kind === "pin") { if (!/^[0-9]{4,6}$/.test(body.new ?? "")) throw err(400, "VALIDATION: PIN must be 4–6 digits"); u.pin = body.new; }
+        else if (body.kind === "password") {
+          if (!u.roles.includes("owner")) throw err(403, "PERMISSION_DENIED: only the owner logs in with a password");
+          if ((body.new ?? "").length < 8) throw err(400, "VALIDATION: password must be at least 8 characters");
+          u.password = body.new;
+        } else throw err(400, "VALIDATION: choose PIN or password");
+        return { ok: true };
       }
       case "/api/staff":
         if (body) {
@@ -4626,6 +4637,25 @@ const AM = {
   "e.g. -1001234567890": "ለምሳሌ -1001234567890",
   "e.g. የቡና ፍሬ": "ለምሳሌ የቡና ፍሬ",
   "required": "ግዴታ",
+  // change / forgot PIN and password
+  "Forgot PIN or password?": "ፒን ወይም የይለፍ ቃል ረሱ?",
+  "Staff: forgot your PIN": "ሰራተኛ፦ ፒንዎን ረሱ",
+  "Ask the manager or the owner. They open Team, find your name and tap 🔑 New PIN. They tell you the new PIN in person.": "ሥራ አስኪያጁን ወይም ባለቤቱን ይጠይቁ። ቡድን ከፍተው ስምዎን አግኝተው 🔑 አዲስ ፒን ይንካሉ። አዲሱን ፒን በአካል ይነግሩዎታል።",
+  "Owner: forgot your password": "ባለቤት፦ የይለፍ ቃልዎን ረሱ",
+  "Log in with your PIN instead (tap Use PIN instead). Then, on your home screen, tap 🔑 Change my PIN / password.": "በምትኩ በፒንዎ ይግቡ («በፒን ግባ»ን ይንኩ)። ከዚያ በመነሻ ገጽዎ ላይ 🔑 ፒን / የይለፍ ቃል ቀይርን ይንኩ።",
+  "Owner: forgot both": "ባለቤት፦ ሁለቱንም ረሱ",
+  "Call Zebra Tech. After checking it is really you, they give you a temporary password by phone. Change it right after you log in.": "ለዜብራ ቴክ ይደውሉ። እርስዎ መሆንዎን ካረጋገጡ በኋላ ጊዜያዊ የይለፍ ቃል በስልክ ይሰጡዎታል። ከገቡ በኋላ ወዲያው ይቀይሩት።",
+  "Change my PIN / password": "ፒን / የይለፍ ቃል ቀይር",
+  "What to change": "ምን ይቀየር",
+  "Your current PIN or password": "የአሁኑ ፒንዎ ወይም የይለፍ ቃልዎ",
+  "New PIN or password": "አዲስ ፒን ወይም የይለፍ ቃል",
+  "Again": "እንደገና",
+  "The two passwords are different": "ሁለቱ የይለፍ ቃሎች አይመሳሰሉም",
+  "New PIN saved ✓": "አዲሱ ፒን ተቀምጧል ✓",
+  "New password saved ✓": "አዲሱ የይለፍ ቃል ተቀምጧል ✓",
+  "your current PIN or password is wrong": "የአሁኑ ፒንዎ ወይም የይለፍ ቃልዎ ትክክል አይደለም",
+  "only the owner logs in with a password": "በይለፍ ቃል የሚገባው ባለቤቱ ብቻ ነው",
+  "choose PIN or password": "ፒን ወይም የይለፍ ቃል ይምረጡ",
 };
 let lang = localStorage.getItem("zb.lang") || "en";
 // ---------------------------------------------------------------- branding
@@ -4735,7 +4765,7 @@ function avatar(person, token, size = 28) {
   return el;
 }
 /** "Waiter · Abebe Kebede" with the photo — for the top bar. */
-const APP_VERSION = "1.41";
+const APP_VERSION = "1.42";
 
 /** True when the app is shown at phone size (measured on the app's own box, so the demo's phone frame counts too). */
 const phoneSize = (el) => ((el?.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1000)) < 640);
@@ -6919,8 +6949,54 @@ function loginForm() {
               if (k === "⌫") pin = pin.slice(0, -1); else if (k === "✓") return go(); else if (pin.length < 6) pin += k;
               show();
             } }, k)))),
-    h("button", { class: "btn ghost small", style: "margin-top:.8rem", onclick: () => { usePassword = !usePassword; showAuth(); } },
-      usePassword ? "Use PIN instead" : "Owner: use password instead"));
+    h("div", { class: "row", style: "margin-top:.8rem;gap:.5rem;flex-wrap:wrap" },
+      h("button", { class: "btn ghost small", onclick: () => { usePassword = !usePassword; showAuth(); } },
+        usePassword ? "Use PIN instead" : "Owner: use password instead"),
+      h("button", { class: "btn ghost small", onclick: forgotHelp }, "Forgot PIN or password?")));
+}
+
+/** What to do when you forgot your PIN or password. Nobody can reset it by SMS or Telegram:
+ *  a person the café trusts does it, so nobody else can take over an account. */
+function forgotHelp() {
+  modal(t("Forgot PIN or password?"), (close) => h("div", {},
+    h("h3", {}, "👤 " + t("Staff: forgot your PIN")),
+    h("p", {}, t("Ask the manager or the owner. They open Team, find your name and tap 🔑 New PIN. They tell you the new PIN in person.")),
+    h("h3", {}, "👑 " + t("Owner: forgot your password")),
+    h("p", {}, t("Log in with your PIN instead (tap Use PIN instead). Then, on your home screen, tap 🔑 Change my PIN / password.")),
+    h("h3", {}, "🆘 " + t("Owner: forgot both")),
+    h("p", {}, t("Call Zebra Tech. After checking it is really you, they give you a temporary password by phone. Change it right after you log in.")),
+    h("div", { class: "row-end" }, h("button", { class: "btn", onclick: () => close() }, t("OK")))));
+}
+
+/** Change your own PIN (everyone) or password (owner). Asks for the current one first. */
+function changeSecret(isOwner) {
+  modal(t("Change my PIN / password"), (close) => {
+    const kind = select([["pin", t("PIN")], ...(isOwner ? [["password", t("Password")]] : [])], "pin");
+    const current = h("input", { type: "password", autocomplete: "current-password", required: true });
+    const nw = h("input", { type: "password", autocomplete: "new-password", required: true });
+    const again = h("input", { type: "password", autocomplete: "new-password", required: true });
+    const hint = h("div", { class: "hint-s" });
+    const setHint = () => {
+      const pin = kind.value === "pin";
+      nw.inputMode = again.inputMode = pin ? "numeric" : "text";
+      nw.maxLength = again.maxLength = pin ? 6 : 100;
+      hint.textContent = pin ? t("PIN (4–6 digits)") : t("at least 8 characters");
+    };
+    kind.onchange = setHint; setHint();
+    return h("form", { onsubmit: async (e) => {
+      e.preventDefault();
+      if (nw.value !== again.value) return toast(t(kind.value === "pin" ? "The two PINs are different" : "The two passwords are different"), "err");
+      try {
+        await api.call("/api/me/secret", { kind: kind.value, current: current.value, new: nw.value });
+        toast(t(kind.value === "pin" ? "New PIN saved ✓" : "New password saved ✓")); close();
+      } catch (err) { toast(explain(err), "err"); }
+    } },
+      isOwner ? field(t("What to change"), kind) : "",
+      field(t("Your current PIN or password"), current),
+      field(t(isOwner ? "New PIN or password" : "New PIN"), nw, hint),
+      field(t("Again"), again),
+      h("div", { class: "row-end" }, h("button", { class: "btn" }, t("Save"))));
+  });
 }
 
 function staffForm() {
@@ -7040,7 +7116,9 @@ function render(d) {
       } }, "🔒 " + t("Sign out"))),
     h("main", {},
       h("div", { class: "hello" },
-        myPhoto({ ...d.user, roles }),
+        h("div", {}, myPhoto({ ...d.user, roles }),
+          h("button", { type: "button", class: "btn ghost small", style: "margin-top:.4rem;width:100%", onclick: () => changeSecret(roles.includes("owner")) },
+            "🔑 " + t("Change my PIN / password"))),
         h("div", {}, h("div", { class: "muted" }, "Selam 👋"), h("h1", {}, d.user.full_name),
           h("div", {}, ...roles.map((r) => h("span", { class: "role" }, ROLE_NAME[r] ?? r)), d.employee ? h("span", { class: "muted" }, ` ${d.employee.code}`) : ""))),
 
