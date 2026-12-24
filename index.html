@@ -901,7 +901,7 @@ html, body { max-width:100%; overflow-x:hidden; }
     <button data-view="me" data-am="👤 የሰራተኛ ስልክ">👤 Staff phone</button>
     <button data-view="guest" data-am="📲 የደንበኛ ሜኑ">📲 Customer menu</button>
   </div>
-  <div class="net"><span class="build-tag" title="Demo version">v1.46 · 8247c</span> <button id="reset-btn" title="Clear what you did in the demo on this phone" data-am="↺ እንደገና ጀምር">↺ Start over</button> <span data-am="ኢንተርኔት">Internet</span> <button id="net-btn" class="on">ON</button></div>
+  <div class="net"><span class="build-tag" title="Demo version">v1.47 · 86685</span> <button id="reset-btn" title="Clear what you did in the demo on this phone" data-am="↺ እንደገና ጀምር">↺ Start over</button> <span data-am="ኢንተርኔት">Internet</span> <button id="net-btn" class="on">ON</button></div>
   <div id="demo-saved" data-am="✓ ቀደም ያደረጓቸው ሽያጮችና ፎቶዎች በዚህ ስልክ ተቀምጠዋል">✓ Your earlier sales and photos are kept on this phone</div>
 </div>
 <div id="view-home" class="view active home-view">
@@ -1016,7 +1016,7 @@ const navigator = new Proxy({ onLine: true }, {
 });
 // The demo keeps what you do on this phone: every change (a sale, a payment photo, a new price …) is saved
 // in the browser and replayed when the page opens again. "↺ Start over" clears it. A new demo build starts fresh.
-const DEMO_BUILD = "8247cdeb7789";
+const DEMO_BUILD = "866850dcf1b4";
 const JOURNAL = (() => {
   let db = null;
   const ready = new Promise((res) => { try {
@@ -2503,6 +2503,9 @@ const DEMO = (() => {
               change_still_out: r2(drawerMoves.filter((m) => m.kind === "change").reduce((a, m) => a + m.still_out, 0)), last_count: lastCount }];
           })() };
       }
+      case "/api/menu/sample":
+        if (products.length) throw err(400, "VALIDATION: your menu already has items");
+        return { ok: true, items: 0 };
       case "/api/menu/options": {
         if (!can()) throw err(403, "PERMISSION_DENIED: menu.manage");
         if (!String(body.name ?? "").trim()) throw err(400, "VALIDATION: the option needs a name");
@@ -4719,6 +4722,12 @@ const AM = {
   "Standard picture": "የተዘጋጀ ስዕል",
   "item": "እቃ",
   "Photo": "ፎቶ",
+  // sample menu
+  "Or start with a full sample menu — drinks, food, prices and photos. You can change or delete anything after.": "ወይም በተሟላ የናሙና ሜኑ ይጀምሩ — መጠጦች፣ ምግቦች፣ ዋጋዎችና ፎቶዎች። ከዚያ ማንኛውንም መቀየር ወይም መሰረዝ ይችላሉ።",
+  "Start with a sample menu": "በናሙና ሜኑ ጀምር",
+  "items added": "እቃዎች ተጨምረዋል",
+  "your menu already has items": "ሜኑዎ ቀድሞውኑ እቃዎች አሉት",
+  "sample menu": "የናሙና ሜኑ",
 };
 let lang = localStorage.getItem("zb.lang") || "en";
 // ---------------------------------------------------------------- branding
@@ -4828,7 +4837,7 @@ function avatar(person, token, size = 28) {
   return el;
 }
 /** "Waiter · Abebe Kebede" with the photo — for the top bar. */
-const APP_VERSION = "1.46";
+const APP_VERSION = "1.47";
 
 /** True when the app is shown at phone size (measured on the app's own box, so the demo's phone frame counts too). */
 const phoneSize = (el) => ((el?.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1000)) < 640);
@@ -9953,7 +9962,13 @@ const SETTINGS = {
     return [
       !prods.length ? h("div", { class: "card", style: "margin-bottom:.8rem;border-color:#ecd3a0;background:#fffaf0" },
         h("strong", {}, "☕ " + t("Your menu has no items yet")),
-        h("div", { class: "sub" }, t("Tap + Add item to add your first drink or dish. It shows on the till and on the customer menu at once."))) : "",
+        h("div", { class: "sub" }, t("Tap + Add item to add your first drink or dish. It shows on the till and on the customer menu at once.")),
+        h("div", { class: "sub", style: "margin-top:.5rem" }, t("Or start with a full sample menu — drinks, food, prices and photos. You can change or delete anything after.")),
+        h("button", { class: "btn", style: "margin-top:.6rem;width:100%", onclick: async (e) => {
+          e.currentTarget.disabled = true;
+          try { const r = await api.call("/api/menu/sample", {}); toast(`✓ ${r.items} ${t("items added")}`); await render(); }
+          catch (err) { e.currentTarget.disabled = false; toast(explain(err), "err"); }
+        } }, "✨ " + t("Start with a sample menu"))) : "",
       h("div", { class: "row-end", style: "margin-top:0" }, h("button", { class: "btn small add-item", onclick: () => editProduct(null, m) }, "+ " + t("Add item"))),
       cats.length ? h("nav", { class: "cat-jump", "aria-label": t("Menu sections") }, ...cats.map((c) =>
         h("button", { type: "button", onclick: () => jump(c) }, pick(c), h("b", {}, String(inCat(c).length))))) : "",
